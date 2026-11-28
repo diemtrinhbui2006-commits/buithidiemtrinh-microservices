@@ -1,0 +1,38 @@
+package com.example.product_service;
+
+import java.math.BigDecimal;
+
+import com.example.product_service.entity.Category;
+import com.example.product_service.entity.MenuItem;
+import com.example.product_service.repository.CategoryRepository;
+import com.example.product_service.repository.MenuItemRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class DataInitializer {
+
+	@Bean
+	CommandLineRunner initDatabase(CategoryRepository categoryRepo, MenuItemRepository menuItemRepo) {
+		return args -> {
+			try {
+				if (categoryRepo.count() == 0) {
+					// 1. Tao danh muc thuc don (categories)
+					Category c1 = categoryRepo.save(new Category(null, "Cà phê", "Cà phê pha phin truyền thống và pha máy"));
+					Category c2 = categoryRepo.save(new Category(null, "Trà sữa", "Các món trà sữa đậm vị trà kèm topping"));
+					Category c3 = categoryRepo.save(new Category(null, "Trà trái cây", "Trà hoa quả nhiệt đới tươi mát giải nhiệt"));
+					Category c4 = categoryRepo.save(new Category(null, "Topping", "Trân châu, thạch, pudding"));
+
+					// 2. Tao mon thuc don (menu_items)
+					menuItemRepo.save(new MenuItem(null, "Cà phê muối", "Cà phê nguyên chất kết hợp lớp kem muối béo ngậy", new BigDecimal("35000"), true, "https://example.com/cf-muoi.jpg", c1));
+					menuItemRepo.save(new MenuItem(null, "Trà sữa Oolong nướng", "Trà sữa đậm vị thơm ngậy sốt nướng", new BigDecimal("45000"), true, "https://example.com/ts-oolong.jpg", c2));
+					menuItemRepo.save(new MenuItem(null, "Trà đào cam sả", "Trà đào thanh ngọt kết hợp sả và cam vàng", new BigDecimal("40000"), true, "https://example.com/tra-dao.jpg", c3));
+					menuItemRepo.save(new MenuItem(null, "Trân châu đen đường đen", "Topping trân châu dẻo dai", new BigDecimal("10000"), true, "https://example.com/tran-chau.jpg", c4));
+				}
+			} catch (Exception e) {
+				System.err.println("Data initialization skipped: " + e.getMessage());
+			}
+		};
+	}
+}

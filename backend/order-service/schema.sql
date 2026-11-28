@@ -1,5 +1,6 @@
--- Script tao Database va bang cho Order Service (SQL Server)
--- De tai: Quan ly quan nuoc / Quan ca phe / Tra sua
+-- Script Database cho Order Service (SQL Server)
+-- De tai: Quan ly quan nuoc / Cafe / Tra sua
+-- Cac bang: tables, orders, order_items
 
 IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'order_db')
 BEGIN
@@ -10,7 +11,21 @@ GO
 USE order_db;
 GO
 
--- 1. Bang don hang (orders)
+-- 1. Bang ban (tables)
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='tables' and xtype='U')
+BEGIN
+    CREATE TABLE tables (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        table_number INT NOT NULL UNIQUE,
+        name NVARCHAR(50),
+        capacity INT DEFAULT 4,
+        status VARCHAR(30) DEFAULT 'EMPTY', -- EMPTY (Ban trong), OCCUPIED (Co khach), RESERVED (Da dat)
+        location NVARCHAR(100)
+    );
+END
+GO
+
+-- 2. Bang don hang (orders)
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='orders' and xtype='U')
 BEGIN
     CREATE TABLE orders (
@@ -27,7 +42,7 @@ BEGIN
 END
 GO
 
--- 2. Bang chi tiet don hang (order_items)
+-- 3. Bang chi tiet don hang (order_items)
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='order_items' and xtype='U')
 BEGIN
     CREATE TABLE order_items (
@@ -43,37 +58,6 @@ BEGIN
         topping_notes NVARCHAR(255),
         subtotal DECIMAL(12, 2) NOT NULL,
         CONSTRAINT FK_Order_Items FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
-    );
-END
-GO
-
--- 3. Bang gio hang (carts)
-IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='carts' and xtype='U')
-BEGIN
-    CREATE TABLE carts (
-        id BIGINT IDENTITY(1,1) PRIMARY KEY,
-        session_id VARCHAR(100) NOT NULL,
-        customer_id BIGINT,
-        updated_at DATETIME2 DEFAULT GETDATE()
-    );
-END
-GO
-
--- 4. Bang chi tiet gio hang (cart_items)
-IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='cart_items' and xtype='U')
-BEGIN
-    CREATE TABLE cart_items (
-        id BIGINT IDENTITY(1,1) PRIMARY KEY,
-        cart_id BIGINT NOT NULL,
-        product_id BIGINT NOT NULL,
-        product_name NVARCHAR(150),
-        unit_price DECIMAL(12, 2),
-        quantity INT DEFAULT 1,
-        size VARCHAR(10) DEFAULT 'M',
-        sugar_level VARCHAR(10) DEFAULT '100%',
-        ice_level VARCHAR(10) DEFAULT '100%',
-        topping_notes NVARCHAR(255),
-        CONSTRAINT FK_Cart_Items FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE
     );
 END
 GO
