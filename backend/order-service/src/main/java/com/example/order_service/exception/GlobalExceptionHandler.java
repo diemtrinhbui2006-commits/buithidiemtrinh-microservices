@@ -10,6 +10,9 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientResponseException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -25,6 +28,7 @@ public class GlobalExceptionHandler {
 		Map<String, Object> response = new HashMap<>();
 		response.put("timestamp", LocalDateTime.now());
 		response.put("status", HttpStatus.BAD_REQUEST.value());
+		response.put("message", "Dữ liệu yêu cầu không hợp lệ");
 		response.put("error", "Dữ liệu yêu cầu không hợp lệ (Validation Error)");
 		response.put("details", errors);
 
@@ -37,6 +41,7 @@ public class GlobalExceptionHandler {
 		Map<String, Object> response = new HashMap<>();
 		response.put("timestamp", LocalDateTime.now());
 		response.put("status", HttpStatus.NOT_FOUND.value());
+		response.put("message", ex.getMessage());
 		response.put("error", ex.getMessage());
 
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
@@ -48,17 +53,55 @@ public class GlobalExceptionHandler {
 		Map<String, Object> response = new HashMap<>();
 		response.put("timestamp", LocalDateTime.now());
 		response.put("status", HttpStatus.BAD_REQUEST.value());
+		response.put("message", ex.getMessage());
 		response.put("error", ex.getMessage());
 
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
 	}
 
-	// 4. Bat cac loi he thong khac (500)
+	// 4. Bat loi ket noi khi giao tiep sang Service khac (503 Service Unavailable)
+	@ExceptionHandler(ResourceAccessException.class)
+	public ResponseEntity<Map<String, Object>> handleServiceUnavailable(ResourceAccessException ex) {
+		Map<String, Object> response = new HashMap<>();
+		response.put("timestamp", LocalDateTime.now());
+		response.put("status", HttpStatus.SERVICE_UNAVAILABLE.value());
+		response.put("message", "Không thể kết nối đến Service phụ thuộc");
+		response.put("error", "Không thể kết nối đến Service phụ thuộc");
+
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
+	}
+
+	// 5. Bat loi 404 khi API cua Service khac khong tim thay du lieu (404 Not Found)
+	@ExceptionHandler(HttpClientErrorException.NotFound.class)
+	public ResponseEntity<Map<String, Object>> handleRemoteNotFound(HttpClientErrorException.NotFound ex) {
+		Map<String, Object> response = new HashMap<>();
+		response.put("timestamp", LocalDateTime.now());
+		response.put("status", HttpStatus.NOT_FOUND.value());
+		response.put("message", "Không tìm thấy dữ liệu tại Service phụ thuộc");
+		response.put("error", "Không tìm thấy dữ liệu tại Service phụ thuộc");
+
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+	}
+
+	// 6. Bat loi khong mong doi tu Service phu thuoc (502 Bad Gateway)
+	@ExceptionHandler(RestClientResponseException.class)
+	public ResponseEntity<Map<String, Object>> handleRemoteError(RestClientResponseException ex) {
+		Map<String, Object> response = new HashMap<>();
+		response.put("timestamp", LocalDateTime.now());
+		response.put("status", HttpStatus.BAD_GATEWAY.value());
+		response.put("message", "Service phụ thuộc trả về lỗi không mong đợi: " + ex.getStatusCode());
+		response.put("error", "Service phụ thuộc trả về lỗi không mong đợi");
+
+		return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
+	}
+
+	// 7. Bat cac loi he thong khac (500)
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<Map<String, Object>> handleGeneralException(Exception ex) {
 		Map<String, Object> response = new HashMap<>();
 		response.put("timestamp", LocalDateTime.now());
 		response.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+		response.put("message", "Lỗi máy chủ: " + ex.getMessage());
 		response.put("error", "Lỗi máy chủ: " + ex.getMessage());
 
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);

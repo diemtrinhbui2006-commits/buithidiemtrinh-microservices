@@ -3,6 +3,7 @@ package com.example.order_service.controller;
 import java.util.List;
 import java.util.Map;
 
+import com.example.order_service.dto.MenuItemResponse;
 import com.example.order_service.dto.OrderRequestDTO;
 import com.example.order_service.dto.OrderResponseDTO;
 import com.example.order_service.entity.Order;
@@ -11,8 +12,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -20,13 +19,9 @@ import org.springframework.web.client.RestClient;
 public class OrderController {
 
 	private final OrderService orderService;
-	private final RestClient restClient;
 
 	public OrderController(OrderService orderService) {
 		this.orderService = orderService;
-		this.restClient = RestClient.builder()
-			.baseUrl("http://localhost:8081")
-			.build();
 	}
 
 	// 1. Nghiep vu Lab 03: Khach hang goi mon -> Kiem tra mon tu Menu Service, tinh tong tien va tao phieu goi mon
@@ -78,28 +73,15 @@ public class OrderController {
 		return ResponseEntity.notFound().build();
 	}
 
-	// 7. Giao tiep goi sang Menu Service (Port 8081) qua RestClient
+	// 7. Cau B: Kiem tra giao tiep dong bo goi sang Menu Service qua MenuClient (RestClient)
+	@GetMapping("/menu-item/{id}")
+	public ResponseEntity<MenuItemResponse> getMenuItem(@PathVariable Long id) {
+		return ResponseEntity.ok(orderService.getMenuItem(id));
+	}
+
+	// Giu tuong thich endpoint cu /api/orders/product/{id}
 	@GetMapping("/product/{id}")
-	public ResponseEntity<String> getProduct(@PathVariable int id) {
-		try {
-			String product = restClient.get()
-				.uri("/api/menu-items/{id}", id)
-				.retrieve()
-				.body(String.class);
-			return ResponseEntity.ok(product);
-		} catch (HttpClientErrorException.NotFound e1) {
-			try {
-				String fallback = restClient.get()
-					.uri("/api/products/{id}", id)
-					.retrieve()
-					.body(String.class);
-				return ResponseEntity.ok(fallback);
-			} catch (HttpClientErrorException.NotFound e2) {
-				return ResponseEntity.notFound().build();
-			}
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-				.body("{\"error\": \"Không thể kết nối đến Menu Service: " + e.getMessage() + "\"}");
-		}
+	public ResponseEntity<MenuItemResponse> getProduct(@PathVariable Long id) {
+		return ResponseEntity.ok(orderService.getMenuItem(id));
 	}
 }
