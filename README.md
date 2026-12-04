@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # buithidiemtrinh-microservices
+=======
+# buithidiemtrinh-microservices / Coffee & Milk Tea Shop Management
+>>>>>>> 4dee3a7aa45e87cdf2efe26b91d5870ae0538682
 
 Đồ án Spring Boot Microservices: **Quản lý quán nước / Cafe / Trà sữa**
 - **Sinh viên:** Bùi Thị Diễm Trinh
