@@ -3,7 +3,11 @@ package com.example.product_service.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.example.product_service.dto.MenuItemRequest;
+import com.example.product_service.dto.MenuItemResponse;
 import com.example.product_service.entity.MenuItem;
+import com.example.product_service.exception.ResourceNotFoundException;
+import com.example.product_service.repository.CategoryRepository;
 import com.example.product_service.repository.MenuItemRepository;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +15,35 @@ import org.springframework.stereotype.Service;
 public class MenuItemService {
 
 	private final MenuItemRepository repository;
+	private final CategoryRepository categoryRepository;
 
-	public MenuItemService(MenuItemRepository repository) {
+	public MenuItemService(MenuItemRepository repository, CategoryRepository categoryRepository) {
 		this.repository = repository;
+		this.categoryRepository = categoryRepository;
+	}
+
+	public MenuItemResponse toResponse(MenuItem item) {
+		return new MenuItemResponse(
+			item.getId(),
+			item.getName(),
+			item.getDescription(),
+			item.getPrice(),
+			item.getIsAvailable(),
+			item.getCategory() != null ? item.getCategory().getId() : null
+		);
+	}
+
+	public List<MenuItemResponse> getAllResponses() {
+		return repository.findAll()
+			.stream()
+			.map(this::toResponse)
+			.toList();
+	}
+
+	public MenuItemResponse getResponseById(Long id) {
+		MenuItem item = repository.findById(id)
+			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món nước: " + id));
+		return toResponse(item);
 	}
 
 	public List<MenuItem> getAll() {

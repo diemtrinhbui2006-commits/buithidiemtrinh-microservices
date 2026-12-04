@@ -2,6 +2,7 @@ package com.example.product_service.controller;
 
 import java.util.List;
 
+import com.example.product_service.dto.MenuItemResponse;
 import com.example.product_service.entity.MenuItem;
 import com.example.product_service.service.MenuItemService;
 import jakarta.validation.Valid;
@@ -21,15 +22,13 @@ public class MenuItemController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<MenuItem>> getAll() {
-		return ResponseEntity.ok(service.getAll());
+	public ResponseEntity<List<MenuItemResponse>> getAll() {
+		return ResponseEntity.ok(service.getAllResponses());
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<MenuItem> getById(@PathVariable Long id) {
-		return service.getById(id)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<MenuItemResponse> getById(@PathVariable Long id) {
+		return ResponseEntity.ok(service.getResponseById(id));
 	}
 
 	@PostMapping
