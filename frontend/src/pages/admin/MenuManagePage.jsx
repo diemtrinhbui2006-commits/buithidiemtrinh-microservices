@@ -3,6 +3,8 @@ import { categoryService } from "../../services/categoryService";
 import { menuService } from "../../services/menuService";
 import { formatApiError } from "../../utils/errorHelper";
 
+const PAGE_SIZE = 7;
+
 export default function MenuManagePage() {
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -14,6 +16,9 @@ export default function MenuManagePage() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [isAvailable, setIsAvailable] = useState(true);
+
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -97,6 +102,28 @@ export default function MenuManagePage() {
     setIsAvailable(item.isAvailable !== false);
   };
 
+  const handleToggleAvailable = async (item) => {
+    setError("");
+    setSuccess("");
+    try {
+      const nextStatus = item.isAvailable === false;
+      await menuService.update(item.id, {
+        name: item.name,
+        description: item.description,
+        price: Number(item.price),
+        isAvailable: nextStatus,
+        imageUrl: item.imageUrl,
+        categoryId: item.categoryId,
+      });
+      setSuccess(
+        `Đã chuyển "${item.name}" sang trạng thái ${nextStatus ? "Đang bán" : "Ngừng bán"}!`
+      );
+      await loadData();
+    } catch (err) {
+      setError(formatApiError(err, "Không thể đổi trạng thái món."));
+    }
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm("Bạn chắc chắn muốn xóa món nước này?")) return;
     setError("");
@@ -111,14 +138,24 @@ export default function MenuManagePage() {
     }
   };
 
+  const kw = searchKeyword.trim().toLowerCase();
+  const filteredItems = items.filter((item) => {
+    if (!kw) return true;
+    return (
+      (item.name || "").toLowerCase().includes(kw) ||
+      (item.categoryName || "").toLowerCase().includes(kw)
+    );
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pageItems = filteredItems.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
+
   return (
     <div>
-      <h1 className="admin-page-title">🧋 Quản lý Thực đơn (Menu Items)</h1>
-      <p className="admin-page-sub">
-        CRUD bảng <code>menu_items</code> với DTO, Validation &amp; Exception
-        Handling trên Menu Service (:8081).
-      </p>
-
       {error && <div className="error-box">⚠️ {error}</div>}
       {success && <div className="info-box">✅ {success}</div>}
 
@@ -203,7 +240,20 @@ export default function MenuManagePage() {
       </div>
 
       <div className="admin-card">
-        <h2>Danh sách món nước ({items.length})</h2>
+        <div className="admin-card-head">
+          <h2>Danh sách món nước ({filteredItems.length})</h2>
+          <input
+            type="text"
+            className="admin-search-input"
+            placeholder="🔍 Tìm theo tên món hoặc danh mục..."
+            value={searchKeyword}
+            onChange={(e) => {
+              setSearchKeyword(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
+
         <div className="table-wrap">
           <table className="admin-table">
             <thead>
@@ -217,44 +267,92 @@ export default function MenuManagePage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td>#{item.id}</td>
-                  <td>
-                    <strong>{item.name}</strong>
-                  </td>
-                  <td>{item.categoryName || `#${item.categoryId}`}</td>
-                  <td>{formatPrice(item.price)}</td>
-                  <td>
-                    <span
-                      className={`status-tag ${
-                        item.isAvailable !== false ? "tag-ok" : "tag-out"
-                      }`}
-                    >
-                      {item.isAvailable !== false ? "Còn món" : "Hết hàng"}
-                    </span>
-                  </td>
-                  <td className="action-cell">
-                    <button
-                      type="button"
-                      className="btn-sm btn-edit"
-                      onClick={() => handleEdit(item)}
-                    >
-                      Sửa
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-sm btn-del"
-                      onClick={() => handleDelete(item.id)}
-                    >
-                      Xóa
-                    </button>
+              {pageItems.length === 0 ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: "center" }}>
+                    Không tìm thấy món nước nào
                   </td>
                 </tr>
-              ))}
+              ) : (
+                pageItems.map((item) => {
+                  const avail = item.isAvailable !== false;
+                  return (
+                    <tr key={item.id}>
+                      <td>#{item.id}</td>
+                      <td>
+                        <strong>{item.name}</strong>
+                      </td>
+                      <td>
+                        <span className="category-chip">
+                          {item.categoryName || `#${item.categoryId}`}
+                        </span>
+                      </td>
+                      <td>
+                        <strong style={{ color: "#d97706" }}>
+                          {formatPrice(item.price)}
+                        </strong>
+                      </td>
+                      <td>
+                        <span
+                          className={`status-tag ${avail ? "tag-ok" : "tag-out"}`}
+                        >
+                          {avail ? "Đang bán" : "Ngừng bán"}
+                        </span>
+                      </td>
+                      <td className="action-cell">
+                        <button
+                          type="button"
+                          className="btn-sm btn-edit"
+                          onClick={() => handleEdit(item)}
+                        >
+                          ✏️ Sửa
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-sm btn-toggle"
+                          onClick={() => handleToggleAvailable(item)}
+                        >
+                          {avail ? "Ngừng bán" : "Bật bán"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-sm btn-del"
+                          onClick={() => handleDelete(item.id)}
+                        >
+                          🗑 Xóa
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
+
+        {totalPages > 1 && (
+          <div className="pagination-bar">
+            <button
+              type="button"
+              className="btn-secondary btn-sm-pad"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            >
+              ‹ Trước
+            </button>
+            <span>
+              Trang {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              className="btn-secondary btn-sm-pad"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            >
+              Sau ›
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

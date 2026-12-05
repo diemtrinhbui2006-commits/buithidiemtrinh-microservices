@@ -7,6 +7,7 @@ import MenuItemDetailPage from "../pages/client/MenuItemDetailPage";
 import OrderSuccessPage from "../pages/client/OrderSuccessPage";
 import OrderHistoryPage from "../pages/client/OrderHistoryPage";
 import DashboardPage from "../pages/admin/DashboardPage";
+import PosPage from "../pages/admin/PosPage";
 import CategoryManagePage from "../pages/admin/CategoryManagePage";
 import MenuManagePage from "../pages/admin/MenuManagePage";
 import TableManagePage from "../pages/admin/TableManagePage";
@@ -41,6 +42,7 @@ export default function AppRoutes({ selectedItems, setSelectedItems }) {
 
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<DashboardPage />} />
+        <Route path="pos" element={<PosPage />} />
         <Route path="categories" element={<CategoryManagePage />} />
         <Route path="menu-items" element={<MenuManagePage />} />
         <Route path="tables" element={<TableManagePage />} />

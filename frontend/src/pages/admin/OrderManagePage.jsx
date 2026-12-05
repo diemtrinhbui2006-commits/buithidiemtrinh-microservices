@@ -1,16 +1,23 @@
 import { useEffect, useState } from "react";
+import ThermalReceiptModal from "../../components/ThermalReceiptModal";
 import { orderService } from "../../services/orderService";
 import { formatApiError } from "../../utils/errorHelper";
 
 export default function OrderManagePage() {
   const [orders, setOrders] = useState([]);
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [receiptOrder, setReceiptOrder] = useState(null);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
 
   const formatPrice = (value) =>
     Number(value || 0).toLocaleString("vi-VN") + " đ";
+
+  const formatDate = (value) =>
+    value ? new Date(value).toLocaleString("vi-VN") : "-";
 
   const loadOrders = async () => {
     try {
@@ -36,9 +43,6 @@ export default function OrderManagePage() {
       setSuccess(
         `Đã cập nhật trạng thái phiếu ${updated.orderCode} sang ${newStatus}!`
       );
-      if (selectedOrder && selectedOrder.orderId === orderId) {
-        setSelectedOrder(updated);
-      }
       await loadOrders();
     } catch (err) {
       setError(formatApiError(err, "Không thể cập nhật trạng thái phiếu."));
@@ -52,30 +56,60 @@ export default function OrderManagePage() {
     try {
       await orderService.remove(orderId);
       setSuccess("Đã xóa phiếu gọi món!");
-      if (selectedOrder && selectedOrder.orderId === orderId) {
-        setSelectedOrder(null);
-      }
       await loadOrders();
     } catch (err) {
       setError(formatApiError(err, "Không thể xóa phiếu gọi món."));
     }
   };
 
+  const kw = searchKeyword.trim().toLowerCase();
+  const filteredOrders = orders.filter((order) => {
+    const matchStatus =
+      statusFilter === "ALL" || order.status === statusFilter;
+    const matchSearch =
+      !kw ||
+      (order.orderCode || "").toLowerCase().includes(kw) ||
+      (order.customerName || "").toLowerCase().includes(kw);
+    return matchStatus && matchSearch;
+  });
+
   return (
     <div>
-      <h1 className="admin-page-title">🧾 Quản lý Phiếu gọi món (Orders)</h1>
-      <p className="admin-page-sub">
-        Quản lý dữ liệu phát sinh từ quy trình gọi món trên Order Service
-        (:8082). Hoàn thành hoặc hủy đơn tại bàn sẽ tự động giải phóng bàn về
-        trạng thái trống.
-      </p>
-
       {error && <div className="error-box">⚠️ {error}</div>}
       {success && <div className="info-box">✅ {success}</div>}
       {loading && <div className="info-box">Đang tải dữ liệu...</div>}
 
-      <div className="admin-card" style={{ marginBottom: "20px" }}>
-        <h2>Danh sách phiếu gọi món ({orders.length})</h2>
+      <div className="admin-card">
+        <div className="admin-card-head" style={{ flexWrap: "wrap", gap: "10px" }}>
+          <h2>🧾 Lịch sử Phiếu gọi món ({filteredOrders.length})</h2>
+
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <input
+              type="text"
+              className="admin-search-input"
+              placeholder="🔍 Tìm mã phiếu hoặc tên khách..."
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+            />
+            <div className="table-filter-pills">
+              {["ALL", "PREPARING", "COMPLETED", "PENDING", "CANCELLED"].map(
+                (st) => (
+                  <button
+                    type="button"
+                    key={st}
+                    className={`filter-pill ${
+                      statusFilter === st ? "active" : ""
+                    }`}
+                    onClick={() => setStatusFilter(st)}
+                  >
+                    {st === "ALL" ? "Tất cả" : st}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        </div>
+
         <div className="table-wrap">
           <table className="admin-table">
             <thead>
@@ -83,21 +117,21 @@ export default function OrderManagePage() {
                 <th>Mã phiếu</th>
                 <th>Khách hàng</th>
                 <th>Bàn / Hình thức</th>
-                <th>Số món</th>
+                <th>Thời gian</th>
                 <th>Tổng tiền</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              {orders.length === 0 ? (
+              {filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan="7" style={{ textAlign: "center" }}>
-                    Chưa có phiếu gọi món nào
+                    Không có phiếu gọi món nào
                   </td>
                 </tr>
               ) : (
-                orders.map((order) => (
+                filteredOrders.map((order) => (
                   <tr key={order.orderId}>
                     <td>
                       <strong>{order.orderCode}</strong>
@@ -111,9 +145,11 @@ export default function OrderManagePage() {
                         ? `Bàn ${order.tableNumber}`
                         : "Mang về"}
                     </td>
-                    <td>{(order.items || []).length} dòng</td>
+                    <td>{formatDate(order.createdAt)}</td>
                     <td>
-                      <strong>{formatPrice(order.totalAmount)}</strong>
+                      <strong style={{ color: "#d97706" }}>
+                        {formatPrice(order.totalAmount)}
+                      </strong>
                     </td>
                     <td>
                       <select
@@ -133,16 +169,16 @@ export default function OrderManagePage() {
                       <button
                         type="button"
                         className="btn-sm btn-edit"
-                        onClick={() => setSelectedOrder(order)}
+                        onClick={() => setReceiptOrder(order)}
                       >
-                        Chi tiết
+                        🖨️ Xem &amp; In
                       </button>
                       <button
                         type="button"
                         className="btn-sm btn-del"
                         onClick={() => handleDelete(order.orderId)}
                       >
-                        Xóa
+                        🗑 Xóa
                       </button>
                     </td>
                   </tr>
@@ -153,71 +189,10 @@ export default function OrderManagePage() {
         </div>
       </div>
 
-      {selectedOrder && (
-        <div className="admin-card">
-          <div className="admin-card-head">
-            <h2>Chi tiết phiếu: {selectedOrder.orderCode}</h2>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setSelectedOrder(null)}
-            >
-              Đóng
-            </button>
-          </div>
-          <p style={{ marginBottom: "12px", color: "#475569" }}>
-            Khách hàng: <strong>{selectedOrder.customerName}</strong> ·{" "}
-            {selectedOrder.tableNumber
-              ? `Bàn ${selectedOrder.tableNumber}`
-              : "Mang về"}{" "}
-            · Trạng thái: <strong>{selectedOrder.status}</strong>
-          </p>
-          <div className="table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Tên món</th>
-                  <th>Tùy chọn pha chế</th>
-                  <th>Đơn giá</th>
-                  <th>SL</th>
-                  <th>Thành tiền</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(selectedOrder.items || []).map((item, idx) => (
-                  <tr key={idx}>
-                    <td>
-                      <strong>{item.productName}</strong>
-                    </td>
-                    <td>
-                      Size {item.size} · Đường {item.sugarLevel} · Đá{" "}
-                      {item.iceLevel}
-                      {item.toppingNotes ? ` (${item.toppingNotes})` : ""}
-                    </td>
-                    <td>{formatPrice(item.unitPrice)}</td>
-                    <td>{item.quantity}</td>
-                    <td>
-                      <strong>{formatPrice(item.subtotal)}</strong>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div
-            style={{
-              textAlign: "right",
-              marginTop: "12px",
-              fontSize: "1.1rem",
-            }}
-          >
-            Tổng cộng:{" "}
-            <strong className="total-price">
-              {formatPrice(selectedOrder.totalAmount)}
-            </strong>
-          </div>
-        </div>
-      )}
+      <ThermalReceiptModal
+        order={receiptOrder}
+        onClose={() => setReceiptOrder(null)}
+      />
     </div>
   );
 }

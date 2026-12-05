@@ -4,6 +4,7 @@ import { formatApiError } from "../../utils/errorHelper";
 
 export default function TableManagePage() {
   const [tables, setTables] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [editingId, setEditingId] = useState(null);
 
   const [tableNumber, setTableNumber] = useState("");
@@ -104,16 +105,81 @@ export default function TableManagePage() {
     }
   };
 
+  const filteredTables = tables.filter((t) =>
+    statusFilter === "ALL" ? true : t.status === statusFilter
+  );
+
   return (
     <div>
-      <h1 className="admin-page-title">🪑 Quản lý Bàn Phục Vụ</h1>
-      <p className="admin-page-sub">
-        CRUD bảng <code>tables</code> trên Order Service (:8082).
-      </p>
-
       {error && <div className="error-box">⚠️ {error}</div>}
       {success && <div className="info-box">✅ {success}</div>}
 
+      {/* SƠ ĐỒ BÀN TRỰC QUAN */}
+      <div className="admin-card" style={{ marginBottom: "20px" }}>
+        <div className="admin-card-head">
+          <h2>🪑 Sơ đồ Bàn trực quan ({filteredTables.length})</h2>
+          <div className="table-filter-pills">
+            {["ALL", "EMPTY", "OCCUPIED", "RESERVED"].map((st) => (
+              <button
+                type="button"
+                key={st}
+                className={`filter-pill ${statusFilter === st ? "active" : ""}`}
+                onClick={() => setStatusFilter(st)}
+              >
+                {st === "ALL"
+                  ? "Tất cả"
+                  : st === "EMPTY"
+                  ? "Trống"
+                  : st === "OCCUPIED"
+                  ? "Đang dùng"
+                  : "Đã đặt"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="admin-tables-visual-grid">
+          {filteredTables.map((t) => (
+            <div
+              key={t.id}
+              className={`visual-table-card status-${t.status?.toLowerCase()}`}
+            >
+              <div className="visual-table-head">
+                <strong>{t.name || `Bàn ${t.tableNumber}`}</strong>
+                <span className="tile-status">{t.status}</span>
+              </div>
+              <div className="visual-table-meta">
+                📍 {t.location || "Quán"} · 👥 {t.capacity} chỗ
+              </div>
+              <div className="visual-table-actions">
+                <button
+                  type="button"
+                  className="btn-sm btn-edit"
+                  onClick={() => handleQuickStatus(t.tableNumber, "EMPTY")}
+                >
+                  Trống
+                </button>
+                <button
+                  type="button"
+                  className="btn-sm btn-toggle"
+                  onClick={() => handleQuickStatus(t.tableNumber, "OCCUPIED")}
+                >
+                  Có khách
+                </button>
+                <button
+                  type="button"
+                  className="btn-sm btn-reserved"
+                  onClick={() => handleQuickStatus(t.tableNumber, "RESERVED")}
+                >
+                  Đặt trước
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* FORM THÊM / SỬA BÀN */}
       <div className="admin-card" style={{ marginBottom: "20px" }}>
         <h2>{editingId ? `Cập nhật bàn #${editingId}` : "Thêm bàn mới"}</h2>
         <form onSubmit={handleSubmit} className="admin-form-grid">
@@ -177,8 +243,9 @@ export default function TableManagePage() {
         </form>
       </div>
 
+      {/* BẢNG QUẢN LÝ */}
       <div className="admin-card">
-        <h2>Danh sách bàn ({tables.length})</h2>
+        <h2>Danh sách chi tiết ({tables.length} bàn)</h2>
         <div className="table-wrap">
           <table className="admin-table">
             <thead>
@@ -219,14 +286,14 @@ export default function TableManagePage() {
                       className="btn-sm btn-edit"
                       onClick={() => handleEdit(t)}
                     >
-                      Sửa
+                      ✏️ Sửa
                     </button>
                     <button
                       type="button"
                       className="btn-sm btn-del"
                       onClick={() => handleDelete(t.id)}
                     >
-                      Xóa
+                      🗑 Xóa
                     </button>
                   </td>
                 </tr>

@@ -16,7 +16,7 @@ public class DiningTable {
 	@Column(name = "table_number", nullable = false, unique = true)
 	private Integer tableNumber;
 
-	@Column(length = 50)
+	@Column(columnDefinition = "NVARCHAR(50)")
 	private String name;
 
 	@Min(value = 1, message = "Số chỗ ngồi phải từ 1 trở lên")
@@ -25,7 +25,7 @@ public class DiningTable {
 	@Column(length = 30, nullable = false)
 	private String status = "EMPTY"; // EMPTY (Ban trong), OCCUPIED (Co khach), RESERVED (Da dat)
 
-	@Column(length = 100)
+	@Column(columnDefinition = "NVARCHAR(100)")
 	private String location; // Tang 1, Tang 2, San vuon
 
 	public DiningTable() {

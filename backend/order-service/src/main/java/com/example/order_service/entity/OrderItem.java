@@ -18,7 +18,7 @@ public class OrderItem {
 	@Column(name = "product_id", nullable = false)
 	private Long productId;
 
-	@Column(name = "product_name", nullable = false, length = 150)
+	@Column(name = "product_name", nullable = false, columnDefinition = "NVARCHAR(150)")
 	private String productName;
 
 	@Column(name = "unit_price", nullable = false, precision = 12, scale = 2)
@@ -36,7 +36,7 @@ public class OrderItem {
 	@Column(name = "ice_level", length = 10)
 	private String iceLevel = "100%"; // 0%, 50%, 100%
 
-	@Column(name = "topping_notes", length = 255)
+	@Column(name = "topping_notes", columnDefinition = "NVARCHAR(255)")
 	private String toppingNotes;
 
 	@Column(nullable = false, precision = 12, scale = 2)

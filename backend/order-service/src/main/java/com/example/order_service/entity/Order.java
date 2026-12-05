@@ -19,7 +19,7 @@ public class Order {
 	@Column(name = "order_code", nullable = false, unique = true, length = 50)
 	private String orderCode;
 
-	@Column(name = "customer_name", length = 100)
+	@Column(name = "customer_name", columnDefinition = "NVARCHAR(100)")
 	private String customerName;
 
 	@Column(name = "customer_phone", length = 20)
