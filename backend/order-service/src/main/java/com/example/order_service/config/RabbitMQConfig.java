@@ -1,5 +1,8 @@
 package com.example.order_service.config;
 
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
@@ -9,8 +12,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
+	// Cau C: Demo Email Queue
 	public static final String QUEUE_NAME = "email.queue";
 	public static final String JSON_QUEUE_NAME = "email.json.queue";
+
+	// Cau D: Nghiep vu Quan nuoc - Giao tiep bat dong bo Order Service -> Menu Service
+	public static final String ORDER_EXCHANGE = "cafe.order.exchange";
+	public static final String ORDER_QUEUE = "cafe.menu.stock.queue";
+	public static final String ORDER_ROUTING_KEY = "cafe.order.placed";
 
 	@Bean
 	public Queue emailQueue() {
@@ -20,6 +29,23 @@ public class RabbitMQConfig {
 	@Bean
 	public Queue emailJsonQueue() {
 		return new Queue(JSON_QUEUE_NAME, true);
+	}
+
+	@Bean
+	public DirectExchange cafeOrderExchange() {
+		return new DirectExchange(ORDER_EXCHANGE, true, false);
+	}
+
+	@Bean
+	public Queue menuStockQueue() {
+		return new Queue(ORDER_QUEUE, true);
+	}
+
+	@Bean
+	public Binding menuStockBinding(Queue menuStockQueue, DirectExchange cafeOrderExchange) {
+		return BindingBuilder.bind(menuStockQueue)
+			.to(cafeOrderExchange)
+			.with(ORDER_ROUTING_KEY);
 	}
 
 	@Bean

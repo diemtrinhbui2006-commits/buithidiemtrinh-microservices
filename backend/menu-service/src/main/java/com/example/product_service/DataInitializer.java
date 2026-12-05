@@ -1,6 +1,7 @@
 package com.example.product_service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.example.product_service.entity.Category;
 import com.example.product_service.entity.MenuItem;
@@ -34,6 +35,23 @@ public class DataInitializer {
 					menuItemRepo.save(new MenuItem(null, "Trà vải hoa hồng", "Trà ô long thanh mát kết hợp vải thiều ngọt dịu", new BigDecimal("42000"), true, "https://example.com/tra-vai.jpg", c3));
 					menuItemRepo.save(new MenuItem(null, "Matcha Latte đá xay", "Bột trà xanh Uji kết hợp sữa tươi và kem cheese", new BigDecimal("48000"), true, "https://example.com/matcha-latte.jpg", c4));
 					menuItemRepo.save(new MenuItem(null, "Trân châu đen đường đen", "Topping trân châu dẻo dai", new BigDecimal("10000"), true, "https://example.com/tran-chau.jpg", c5));
+				} else {
+					// Dam bao cac ban ghi cu co gia tri stockQuantity va orderCount hop le
+					List<MenuItem> existingItems = menuItemRepo.findAll();
+					for (MenuItem item : existingItems) {
+						boolean changed = false;
+						if (item.getStockQuantity() == null) {
+							item.setStockQuantity(50);
+							changed = true;
+						}
+						if (item.getOrderCount() == null) {
+							item.setOrderCount(0);
+							changed = true;
+						}
+						if (changed) {
+							menuItemRepo.save(item);
+						}
+					}
 				}
 			} catch (Exception e) {
 				System.err.println("Data initialization skipped: " + e.getMessage());

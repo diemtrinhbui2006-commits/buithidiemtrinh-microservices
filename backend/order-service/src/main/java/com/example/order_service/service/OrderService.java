@@ -10,6 +10,8 @@ import com.example.order_service.client.MenuClient;
 import com.example.order_service.dto.MenuItemResponse;
 import com.example.order_service.dto.OrderItemRequestDTO;
 import com.example.order_service.dto.OrderItemResponseDTO;
+import com.example.order_service.dto.OrderPlacedEvent;
+import com.example.order_service.dto.OrderPlacedItem;
 import com.example.order_service.dto.OrderRequestDTO;
 import com.example.order_service.dto.OrderResponseDTO;
 import com.example.order_service.entity.DiningTable;
@@ -17,6 +19,7 @@ import com.example.order_service.entity.Order;
 import com.example.order_service.entity.OrderItem;
 import com.example.order_service.exception.BusinessException;
 import com.example.order_service.exception.ResourceNotFoundException;
+import com.example.order_service.messaging.OrderEventProducer;
 import com.example.order_service.repository.OrderRepository;
 import com.example.order_service.repository.TableRepository;
 import org.springframework.stereotype.Service;
@@ -28,11 +31,18 @@ public class OrderService {
 	private final OrderRepository orderRepository;
 	private final TableRepository tableRepository;
 	private final MenuClient menuClient;
+	private final OrderEventProducer orderEventProducer;
 
-	public OrderService(OrderRepository orderRepository, TableRepository tableRepository, MenuClient menuClient) {
+	public OrderService(
+		OrderRepository orderRepository,
+		TableRepository tableRepository,
+		MenuClient menuClient,
+		OrderEventProducer orderEventProducer
+	) {
 		this.orderRepository = orderRepository;
 		this.tableRepository = tableRepository;
 		this.menuClient = menuClient;
+		this.orderEventProducer = orderEventProducer;
 	}
 
 	// Goi Menu Service qua MenuClient (Cau B - RestClient)
@@ -104,11 +114,11 @@ public class OrderService {
 		return orderRepository.findByStatus(status);
 	}
 
-	// ==================== NGHIEP VU LAB 03 (CAU C) ====================
-	// "Khách hàng gọi món. Kiểm tra thông tin món, lấy đơn giá, tính tổng tiền và tạo phiếu gọi món."
+	// ==================== NGHIEP VU LAB 03 + LAB 04 (CAU D) ====================
+	// 1. Dong bo (RestClient): Kiem tra mon, ton kho, lay don gia, tinh tong tien, tao phieu goi mon
+	// 2. Bat dong bo (RabbitMQ): Gui su kien OrderPlacedEvent sang Menu Service de tru ton kho & tang luot goi
 	@Transactional
 	public OrderResponseDTO createOrderSlip(OrderRequestDTO request) {
-		// 1. Kiem tra ban neu khach ngoi tai ban (DINE_IN)
 		DiningTable table = null;
 		if (request.getTableNumber() != null) {
 			table = tableRepository.findByTableNumber(request.getTableNumber())
@@ -133,24 +143,25 @@ public class OrderService {
 		order.setCreatedAt(LocalDateTime.now());
 
 		List<OrderItemResponseDTO> responseItems = new ArrayList<>();
+		List<OrderPlacedItem> eventItems = new ArrayList<>();
 		BigDecimal total = BigDecimal.ZERO;
 
-		// 2. Kiem tra thong tin tung mon tu Menu Service qua MenuClient (RestClient)
+		// 1. Kiem tra thong tin tung mon tu Menu Service qua MenuClient (RestClient)
 		for (OrderItemRequestDTO itemDto : request.getItems()) {
 			MenuItemResponse menuItem = menuClient.getById(itemDto.getMenuItemId());
 			if (menuItem == null) {
 				throw new ResourceNotFoundException("Món nước với mã ID " + itemDto.getMenuItemId() + " không tồn tại trên thực đơn!");
 			}
 
-			// Kiem tra tinh trang con hang hay khong
 			if (Boolean.FALSE.equals(menuItem.isAvailable())) {
 				throw new BusinessException("Món '" + menuItem.name() + "' (ID: " + itemDto.getMenuItemId() + ") hiện đã hết hàng hoặc ngưng phục vụ!");
 			}
 
-			// Lay don gia chuan tu Menu Service
-			BigDecimal unitPrice = menuItem.price() != null ? menuItem.price() : BigDecimal.ZERO;
+			if (menuItem.stockQuantity() != null && menuItem.stockQuantity() < itemDto.getQuantity()) {
+				throw new BusinessException("Món '" + menuItem.name() + "' chỉ còn " + menuItem.stockQuantity() + " phần!");
+			}
 
-			// Tinh tong tien mon: unitPrice * quantity
+			BigDecimal unitPrice = menuItem.price() != null ? menuItem.price() : BigDecimal.ZERO;
 			BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(itemDto.getQuantity()));
 			total = total.add(subtotal);
 
@@ -168,6 +179,8 @@ public class OrderService {
 			);
 			order.addItem(orderItem);
 
+			eventItems.add(new OrderPlacedItem(itemDto.getMenuItemId(), itemDto.getQuantity()));
+
 			responseItems.add(new OrderItemResponseDTO(
 				itemDto.getMenuItemId(),
 				menuItem.name(),
@@ -181,15 +194,22 @@ public class OrderService {
 			));
 		}
 
-		// Cap nhat tong tien toan hoa don
 		order.setTotalAmount(total);
 		Order savedOrder = orderRepository.save(order);
 
-		// Cap nhat trang thai ban sang OCCUPIED (Dang co khach ngoi) neu co chon ban
 		if (table != null) {
 			table.setStatus("OCCUPIED");
 			tableRepository.save(table);
 		}
+
+		// 2. Gui thong diep bat dong bo sang Menu Service qua RabbitMQ
+		OrderPlacedEvent event = new OrderPlacedEvent(
+			savedOrder.getId(),
+			savedOrder.getOrderCode(),
+			savedOrder.getTableNumber(),
+			eventItems
+		);
+		orderEventProducer.sendOrderPlacedEvent(event);
 
 		return new OrderResponseDTO(
 			savedOrder.getId(),
@@ -217,7 +237,6 @@ public class OrderService {
 		existing.setStatus(normalizedStatus);
 		Order saved = orderRepository.save(existing);
 
-		// Giai phong ban ve EMPTY khi don da hoan thanh hoac huy
 		if (("COMPLETED".equals(normalizedStatus) || "CANCELLED".equals(normalizedStatus)) && saved.getTableNumber() != null) {
 			tableRepository.findByTableNumber(saved.getTableNumber()).ifPresent(table -> {
 				table.setStatus("EMPTY");

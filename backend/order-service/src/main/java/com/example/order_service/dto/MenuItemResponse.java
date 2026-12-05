@@ -6,5 +6,6 @@ public record MenuItemResponse(
 	Long id,
 	String name,
 	BigDecimal price,
-	Boolean isAvailable
+	Boolean isAvailable,
+	Integer stockQuantity
 ) {}

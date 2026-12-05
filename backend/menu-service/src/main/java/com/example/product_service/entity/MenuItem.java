@@ -30,6 +30,12 @@ public class MenuItem {
 	@Column(name = "is_available", nullable = false)
 	private Boolean isAvailable = true;
 
+	@Column(name = "stock_quantity")
+	private Integer stockQuantity = 50;
+
+	@Column(name = "order_count")
+	private Integer orderCount = 0;
+
 	@Column(name = "image_url", length = 255)
 	private String imageUrl;
 
@@ -46,6 +52,8 @@ public class MenuItem {
 		this.description = description;
 		this.price = price;
 		this.isAvailable = isAvailable;
+		this.stockQuantity = 50;
+		this.orderCount = 0;
 		this.imageUrl = imageUrl;
 		this.category = category;
 	}
@@ -88,6 +96,22 @@ public class MenuItem {
 
 	public void setIsAvailable(Boolean isAvailable) {
 		this.isAvailable = isAvailable;
+	}
+
+	public Integer getStockQuantity() {
+		return stockQuantity;
+	}
+
+	public void setStockQuantity(Integer stockQuantity) {
+		this.stockQuantity = stockQuantity;
+	}
+
+	public Integer getOrderCount() {
+		return orderCount;
+	}
+
+	public void setOrderCount(Integer orderCount) {
+		this.orderCount = orderCount;
 	}
 
 	public String getImageUrl() {

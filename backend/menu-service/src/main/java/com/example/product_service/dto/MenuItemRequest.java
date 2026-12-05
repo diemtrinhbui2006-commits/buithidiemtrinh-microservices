@@ -1,6 +1,7 @@
 package com.example.product_service.dto;
 
 import java.math.BigDecimal;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -24,5 +25,8 @@ public record MenuItemRequest(
 
 	@NotNull(message = "Vui lòng chọn danh mục cho món nước")
 	@Positive(message = "Mã danh mục phải lớn hơn 0")
-	Long categoryId
+	Long categoryId,
+
+	@Min(value = 0, message = "Số lượng tồn không được âm")
+	Integer stockQuantity
 ) {}

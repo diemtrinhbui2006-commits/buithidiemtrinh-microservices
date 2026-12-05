@@ -10,5 +10,7 @@ public record MenuItemResponse(
 	Boolean isAvailable,
 	String imageUrl,
 	Long categoryId,
-	String categoryName
+	String categoryName,
+	Integer stockQuantity,
+	Integer orderCount
 ) {}

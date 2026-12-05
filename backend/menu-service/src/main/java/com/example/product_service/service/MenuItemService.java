@@ -5,12 +5,15 @@ import java.util.Optional;
 
 import com.example.product_service.dto.MenuItemRequest;
 import com.example.product_service.dto.MenuItemResponse;
+import com.example.product_service.dto.OrderPlacedEvent;
+import com.example.product_service.dto.OrderPlacedItem;
 import com.example.product_service.entity.Category;
 import com.example.product_service.entity.MenuItem;
 import com.example.product_service.exception.ResourceNotFoundException;
 import com.example.product_service.repository.CategoryRepository;
 import com.example.product_service.repository.MenuItemRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MenuItemService {
@@ -32,7 +35,9 @@ public class MenuItemService {
 			item.getIsAvailable(),
 			item.getImageUrl(),
 			item.getCategory() != null ? item.getCategory().getId() : null,
-			item.getCategory() != null ? item.getCategory().getName() : null
+			item.getCategory() != null ? item.getCategory().getName() : null,
+			item.getStockQuantity() != null ? item.getStockQuantity() : 50,
+			item.getOrderCount() != null ? item.getOrderCount() : 0
 		);
 	}
 
@@ -62,6 +67,8 @@ public class MenuItemService {
 			request.imageUrl(),
 			category
 		);
+		item.setStockQuantity(request.stockQuantity() != null ? request.stockQuantity() : 50);
+		item.setOrderCount(0);
 		return toResponse(repository.save(item));
 	}
 
@@ -76,6 +83,9 @@ public class MenuItemService {
 		existing.setPrice(request.price());
 		if (request.isAvailable() != null) {
 			existing.setIsAvailable(request.isAvailable());
+		}
+		if (request.stockQuantity() != null) {
+			existing.setStockQuantity(request.stockQuantity());
 		}
 		existing.setImageUrl(request.imageUrl());
 		existing.setCategory(category);
@@ -102,6 +112,44 @@ public class MenuItemService {
 			.stream()
 			.map(this::toResponse)
 			.toList();
+	}
+
+	// Lab 04 - Cau D: Xu ly su kien goi mon bat dong bo tu Order Service qua RabbitMQ
+	@Transactional
+	public void processOrderPlaced(OrderPlacedEvent event) {
+		if (event == null || event.orderCode() == null || event.orderCode().isBlank()) {
+			throw new IllegalArgumentException("Mã phiếu gọi món (orderCode) trong Message không hợp lệ!");
+		}
+		if (event.items() == null || event.items().isEmpty()) {
+			throw new IllegalArgumentException("Danh sách món trong Message rỗng!");
+		}
+
+		for (OrderPlacedItem item : event.items()) {
+			if (item == null || item.menuItemId() == null || item.menuItemId() <= 0) {
+				throw new IllegalArgumentException("Mã món nước (menuItemId) trong Message phải lớn hơn 0!");
+			}
+			if (item.quantity() == null || item.quantity() <= 0) {
+				throw new IllegalArgumentException("Số lượng món phải lớn hơn 0 (menuItemId=" + item.menuItemId() + ")!");
+			}
+
+			MenuItem menuItem = repository.findById(item.menuItemId())
+				.orElseThrow(() -> new IllegalArgumentException("Món nước ID=" + item.menuItemId() + " không tồn tại trong Menu DB!"));
+
+			int currentStock = menuItem.getStockQuantity() != null ? menuItem.getStockQuantity() : 50;
+			int remaining = Math.max(0, currentStock - item.quantity());
+			int currentCount = menuItem.getOrderCount() != null ? menuItem.getOrderCount() : 0;
+
+			menuItem.setStockQuantity(remaining);
+			menuItem.setOrderCount(currentCount + item.quantity());
+			if (remaining == 0) {
+				menuItem.setIsAvailable(false);
+			}
+			repository.save(menuItem);
+
+			System.out.println("  -> Đã cập nhật món [" + menuItem.getName()
+				+ "]: tồn kho " + currentStock + " -> " + remaining
+				+ ", lượt gọi = " + menuItem.getOrderCount());
+		}
 	}
 
 	// Giu tuong thich noi bo
