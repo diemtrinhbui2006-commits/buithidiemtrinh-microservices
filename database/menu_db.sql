@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS menu_items (
     description TEXT,
     price DECIMAL(12, 2) NOT NULL,
     is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    stock_quantity INT DEFAULT 50,
+    order_count INT DEFAULT 0,
     image_url VARCHAR(255),
     category_id BIGINT,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
@@ -32,12 +34,12 @@ INSERT INTO categories (name, description) VALUES
 ('Đá xay & Matcha', 'Các món đá xay và trà xanh Nhật Bản'),
 ('Topping', 'Trân châu, thạch, pudding');
 
-INSERT INTO menu_items (name, description, price, is_available, image_url, category_id) VALUES
-('Cà phê muối', 'Cà phê nguyên chất kết hợp lớp kem muối béo ngậy', 35000, true, 'https://example.com/cf-muoi.jpg', 1),
-('Bạc xỉu đá', 'Sữa tươi béo ngậy hòa quyện cùng cà phê phin', 32000, true, 'https://example.com/bac-xiu.jpg', 1),
-('Trà sữa Oolong nướng', 'Trà sữa đậm vị thơm ngậy sốt nướng', 45000, true, 'https://example.com/ts-oolong.jpg', 2),
-('Hồng trà sữa trân châu', 'Hồng trà thơm đậm kết hợp trân châu đường đen', 42000, true, 'https://example.com/hong-tra-sua.jpg', 2),
-('Trà đào cam sả', 'Trà đào thanh ngọt kết hợp sả và cam vàng', 40000, true, 'https://example.com/tra-dao.jpg', 3),
-('Trà vải hoa hồng', 'Trà ô long thanh mát kết hợp vải thiều ngọt dịu', 42000, true, 'https://example.com/tra-vai.jpg', 3),
-('Matcha Latte đá xay', 'Bột trà xanh Uji kết hợp sữa tươi và kem cheese', 48000, true, 'https://example.com/matcha-latte.jpg', 4),
-('Trân châu đen đường đen', 'Topping trân châu dẻo dai', 10000, true, 'https://example.com/tran-chau.jpg', 5);
+INSERT INTO menu_items (name, description, price, is_available, stock_quantity, order_count, image_url, category_id) VALUES
+('Cà phê muối', 'Cà phê nguyên chất kết hợp lớp kem muối béo ngậy', 35000, true, 50, 0, 'https://example.com/cf-muoi.jpg', 1),
+('Bạc xỉu đá', 'Sữa tươi béo ngậy hòa quyện cùng cà phê phin', 32000, true, 50, 0, 'https://example.com/bac-xiu.jpg', 1),
+('Trà sữa Oolong nướng', 'Trà sữa đậm vị thơm ngậy sốt nướng', 45000, true, 50, 0, 'https://example.com/ts-oolong.jpg', 2),
+('Hồng trà sữa trân châu', 'Hồng trà thơm đậm kết hợp trân châu đường đen', 42000, true, 50, 0, 'https://example.com/hong-tra-sua.jpg', 2),
+('Trà đào cam sả', 'Trà đào thanh ngọt kết hợp sả và cam vàng', 40000, true, 50, 0, 'https://example.com/tra-dao.jpg', 3),
+('Trà vải hoa hồng', 'Trà ô long thanh mát kết hợp vải thiều ngọt dịu', 42000, true, 50, 0, 'https://example.com/tra-vai.jpg', 3),
+('Matcha Latte đá xay', 'Bột trà xanh Uji kết hợp sữa tươi và kem cheese', 48000, true, 50, 0, 'https://example.com/matcha-latte.jpg', 4),
+('Trân châu đen đường đen', 'Topping trân châu dẻo dai', 10000, true, 50, 0, 'https://example.com/tran-chau.jpg', 5);

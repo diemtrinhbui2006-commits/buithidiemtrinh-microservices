@@ -52,6 +52,9 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
 
       <div className="menu-card-price-row">
         <span className="menu-card-price">{formatPrice(item.price)}</span>
+        <span style={{ fontSize: "0.78rem", color: "#64748b" }}>
+          Còn {item.stockQuantity ?? 50} · Đã gọi {item.orderCount ?? 0}
+        </span>
         <Link to={`/menu/${item.id}`} className="detail-link">
           Chi tiết →
         </Link>

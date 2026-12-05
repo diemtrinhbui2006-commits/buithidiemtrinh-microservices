@@ -300,7 +300,7 @@ export default function PosPage() {
                 <span className="pos-prod-price">
                   {item.isAvailable === false
                     ? "Hết hàng"
-                    : formatPrice(item.price)}
+                    : `${formatPrice(item.price)} · Còn ${item.stockQuantity ?? 50}`}
                 </span>
               </button>
             ))}

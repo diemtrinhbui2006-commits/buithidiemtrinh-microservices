@@ -15,6 +15,7 @@ export default function MenuManagePage() {
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [stockQuantity, setStockQuantity] = useState("50");
   const [isAvailable, setIsAvailable] = useState(true);
 
   const [searchKeyword, setSearchKeyword] = useState("");
@@ -53,6 +54,7 @@ export default function MenuManagePage() {
     setPrice("");
     setDescription("");
     setImageUrl("");
+    setStockQuantity("50");
     setIsAvailable(true);
     if (categories.length > 0) {
       setCategoryId(String(categories[0].id));
@@ -72,6 +74,7 @@ export default function MenuManagePage() {
         isAvailable,
         imageUrl,
         categoryId: categoryId === "" ? null : Number(categoryId),
+        stockQuantity: stockQuantity === "" ? 50 : Number(stockQuantity),
       };
 
       if (editingId) {
@@ -99,6 +102,7 @@ export default function MenuManagePage() {
     setCategoryId(item.categoryId ? String(item.categoryId) : "");
     setDescription(item.description || "");
     setImageUrl(item.imageUrl || "");
+    setStockQuantity(item.stockQuantity ?? "50");
     setIsAvailable(item.isAvailable !== false);
   };
 
@@ -114,6 +118,7 @@ export default function MenuManagePage() {
         isAvailable: nextStatus,
         imageUrl: item.imageUrl,
         categoryId: item.categoryId,
+        stockQuantity: item.stockQuantity ?? 50,
       });
       setSuccess(
         `Đã chuyển "${item.name}" sang trạng thái ${nextStatus ? "Đang bán" : "Ngừng bán"}!`
@@ -204,6 +209,16 @@ export default function MenuManagePage() {
             />
           </div>
           <div className="form-field">
+            <label>Số lượng tồn (phần)</label>
+            <input
+              type="number"
+              min="0"
+              placeholder="50"
+              value={stockQuantity}
+              onChange={(e) => setStockQuantity(e.target.value)}
+            />
+          </div>
+          <div className="form-field">
             <label>URL hình ảnh</label>
             <input
               type="text"
@@ -262,6 +277,8 @@ export default function MenuManagePage() {
                 <th>Tên món</th>
                 <th>Danh mục</th>
                 <th>Đơn giá</th>
+                <th>Tồn kho</th>
+                <th>Lượt gọi</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
               </tr>
@@ -269,7 +286,7 @@ export default function MenuManagePage() {
             <tbody>
               {pageItems.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: "center" }}>
+                  <td colSpan="8" style={{ textAlign: "center" }}>
                     Không tìm thấy món nước nào
                   </td>
                 </tr>
@@ -292,6 +309,8 @@ export default function MenuManagePage() {
                           {formatPrice(item.price)}
                         </strong>
                       </td>
+                      <td>{item.stockQuantity ?? 50} phần</td>
+                      <td>{item.orderCount ?? 0}</td>
                       <td>
                         <span
                           className={`status-tag ${avail ? "tag-ok" : "tag-out"}`}

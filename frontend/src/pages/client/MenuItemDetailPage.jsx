@@ -94,6 +94,10 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
       </p>
 
       <div className="detail-price">{formatPrice(item.price)}</div>
+      <div style={{ marginBottom: "14px", fontSize: "0.9rem", color: "#475569" }}>
+        Số lượng còn lại hôm nay: <strong>{item.stockQuantity ?? 50} phần</strong> · Tổng lượt đã gọi:{" "}
+        <strong>{item.orderCount ?? 0}</strong>
+      </div>
 
       <div className="detail-form-grid">
         <div className="form-field">
