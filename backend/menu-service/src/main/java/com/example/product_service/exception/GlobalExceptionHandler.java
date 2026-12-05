@@ -3,6 +3,7 @@ package com.example.product_service.exception;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,5 +34,13 @@ public class GlobalExceptionHandler {
 				"message", "Dữ liệu không hợp lệ",
 				"errors", errors
 			));
+	}
+
+	// Xử lý lỗi ràng buộc dữ liệu (400)
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<?> handleDataIntegrity(DataIntegrityViolationException ex) {
+		return ResponseEntity
+			.badRequest()
+			.body(Map.of("message", "Dữ liệu đang được sử dụng hoặc vi phạm ràng buộc, không thể thực hiện!"));
 	}
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function MenuItemCard({ item, categoryName, onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
@@ -30,7 +31,9 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
   return (
     <div className={`menu-card ${!isAvailable ? "menu-card-disabled" : ""}`}>
       <div className="menu-card-top">
-        <span className="category-chip">{categoryName || "Đồ uống"}</span>
+        <span className="category-chip">
+          {item.categoryName || categoryName || "Đồ uống"}
+        </span>
         <span
           className={`status-tag ${isAvailable ? "tag-ok" : "tag-out"}`}
         >
@@ -38,12 +41,21 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
         </span>
       </div>
 
-      <h3 className="menu-card-title">{item.name}</h3>
+      <h3 className="menu-card-title">
+        <Link to={`/menu/${item.id}`} className="menu-link-title">
+          {item.name}
+        </Link>
+      </h3>
       <p className="menu-card-desc">
         {item.description || "Hương vị pha chế đặc biệt mỗi ngày."}
       </p>
 
-      <div className="menu-card-price">{formatPrice(item.price)}</div>
+      <div className="menu-card-price-row">
+        <span className="menu-card-price">{formatPrice(item.price)}</span>
+        <Link to={`/menu/${item.id}`} className="detail-link">
+          Chi tiết →
+        </Link>
+      </div>
 
       <div className="drink-options">
         <label>

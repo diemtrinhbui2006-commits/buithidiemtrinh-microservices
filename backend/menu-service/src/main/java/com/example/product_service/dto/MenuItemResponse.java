@@ -8,5 +8,7 @@ public record MenuItemResponse(
 	String description,
 	BigDecimal price,
 	Boolean isAvailable,
-	Long categoryId
+	String imageUrl,
+	Long categoryId,
+	String categoryName
 ) {}

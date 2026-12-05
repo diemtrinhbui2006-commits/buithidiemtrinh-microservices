@@ -28,6 +28,14 @@ export default function Header({ cartCount = 0 }) {
             Thực đơn &amp; Gọi món
           </NavLink>
           <NavLink
+            to="/orders"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+          >
+            Phiếu đã gọi
+          </NavLink>
+          <NavLink
             to="/admin"
             className={({ isActive }) =>
               isActive ? "nav-link active" : "nav-link"

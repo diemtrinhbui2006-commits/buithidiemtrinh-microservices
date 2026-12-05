@@ -40,6 +40,54 @@ public class OrderService {
 		return menuClient.getById(menuItemId);
 	}
 
+	public OrderResponseDTO toOrderResponseDTO(Order order, String message) {
+		List<OrderItemResponseDTO> itemDtos = order.getItems() == null
+			? List.of()
+			: order.getItems().stream()
+				.map(item -> new OrderItemResponseDTO(
+					item.getProductId(),
+					item.getProductName(),
+					item.getUnitPrice(),
+					item.getQuantity(),
+					item.getSize(),
+					item.getSugarLevel(),
+					item.getIceLevel(),
+					item.getToppingNotes(),
+					item.getSubtotal()
+				))
+				.toList();
+
+		OrderResponseDTO dto = new OrderResponseDTO(
+			order.getId(),
+			order.getOrderCode(),
+			order.getCustomerName(),
+			order.getCustomerPhone(),
+			order.getTableNumber(),
+			order.getOrderType(),
+			order.getStatus(),
+			order.getCreatedAt(),
+			itemDtos,
+			order.getTotalAmount()
+		);
+		if (message != null) {
+			dto.setMessage(message);
+		}
+		return dto;
+	}
+
+	public List<OrderResponseDTO> getAllOrderResponses() {
+		return orderRepository.findByOrderByCreatedAtDesc()
+			.stream()
+			.map(order -> toOrderResponseDTO(order, "Lấy thông tin phiếu gọi món thành công"))
+			.toList();
+	}
+
+	public OrderResponseDTO getOrderResponseById(Long id) {
+		Order order = orderRepository.findById(id)
+			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
+		return toOrderResponseDTO(order, "Lấy chi tiết phiếu gọi món thành công");
+	}
+
 	public List<Order> getAllOrders() {
 		return orderRepository.findByOrderByCreatedAtDesc();
 	}
@@ -157,53 +205,33 @@ public class OrderService {
 		);
 	}
 
-	// ==================== CAC PHUONG THUC CU (GIU NGUYEN) ====================
 	@Transactional
-	public Order createOrder(Order order) {
-		if (order.getOrderCode() == null || order.getOrderCode().isBlank()) {
-			order.setOrderCode("ORD-" + System.currentTimeMillis() % 1000000);
+	public OrderResponseDTO updateOrderStatusResponse(Long id, String status) {
+		if (status == null || status.isBlank()) {
+			throw new BusinessException("Trạng thái đơn hàng không được để trống!");
 		}
-		if (order.getCreatedAt() == null) {
-			order.setCreatedAt(LocalDateTime.now());
-		}
-		if (order.getStatus() == null || order.getStatus().isBlank()) {
-			order.setStatus("PENDING");
+		Order existing = orderRepository.findById(id)
+			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
+
+		String normalizedStatus = status.trim().toUpperCase();
+		existing.setStatus(normalizedStatus);
+		Order saved = orderRepository.save(existing);
+
+		// Giai phong ban ve EMPTY khi don da hoan thanh hoac huy
+		if (("COMPLETED".equals(normalizedStatus) || "CANCELLED".equals(normalizedStatus)) && saved.getTableNumber() != null) {
+			tableRepository.findByTableNumber(saved.getTableNumber()).ifPresent(table -> {
+				table.setStatus("EMPTY");
+				tableRepository.save(table);
+			});
 		}
 
-		BigDecimal total = BigDecimal.ZERO;
-		if (order.getItems() != null && !order.getItems().isEmpty()) {
-			for (OrderItem item : order.getItems()) {
-				item.setOrder(order);
-				if (item.getQuantity() == null || item.getQuantity() <= 0) {
-					item.setQuantity(1);
-				}
-				if (item.getUnitPrice() == null) {
-					item.setUnitPrice(BigDecimal.ZERO);
-				}
-				BigDecimal itemSubtotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-				item.setSubtotal(itemSubtotal);
-				total = total.add(itemSubtotal);
-			}
-		}
-		order.setTotalAmount(total);
-
-		return orderRepository.save(order);
+		return toOrderResponseDTO(saved, "Cập nhật trạng thái phiếu gọi món thành công");
 	}
 
 	@Transactional
-	public Optional<Order> updateOrderStatus(Long id, String status) {
-		return orderRepository.findById(id).map(existing -> {
-			existing.setStatus(status.toUpperCase());
-			return orderRepository.save(existing);
-		});
-	}
-
-	@Transactional
-	public boolean deleteOrder(Long id) {
-		if (orderRepository.existsById(id)) {
-			orderRepository.deleteById(id);
-			return true;
-		}
-		return false;
+	public void deleteOrderById(Long id) {
+		Order existing = orderRepository.findById(id)
+			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
+		orderRepository.delete(existing);
 	}
 }

@@ -2,7 +2,8 @@ package com.example.product_service.controller;
 
 import java.util.List;
 
-import com.example.product_service.entity.Category;
+import com.example.product_service.dto.CategoryRequest;
+import com.example.product_service.dto.CategoryResponse;
 import com.example.product_service.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,35 +21,28 @@ public class CategoryController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<Category>> getAll() {
-		return ResponseEntity.ok(service.getAll());
+	public ResponseEntity<List<CategoryResponse>> getAll() {
+		return ResponseEntity.ok(service.getAllResponses());
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<Category> getById(@PathVariable Long id) {
-		return service.getById(id)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<CategoryResponse> getById(@PathVariable Long id) {
+		return ResponseEntity.ok(service.getResponseById(id));
 	}
 
 	@PostMapping
-	public ResponseEntity<Category> create(@Valid @RequestBody Category category) {
-		Category created = service.create(category);
-		return ResponseEntity.status(HttpStatus.CREATED).body(created);
+	public ResponseEntity<CategoryResponse> create(@Valid @RequestBody CategoryRequest request) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(service.createFromRequest(request));
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<Category> update(@PathVariable Long id, @Valid @RequestBody Category category) {
-		return service.update(id, category)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<CategoryResponse> update(@PathVariable Long id, @Valid @RequestBody CategoryRequest request) {
+		return ResponseEntity.ok(service.updateFromRequest(id, request));
 	}
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (service.delete(id)) {
-			return ResponseEntity.noContent().build();
-		}
-		return ResponseEntity.notFound().build();
+		service.deleteById(id);
+		return ResponseEntity.noContent().build();
 	}
 }

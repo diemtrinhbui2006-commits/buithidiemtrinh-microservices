@@ -19,4 +19,15 @@ export const menuService = {
     });
     return response.data;
   },
+  create: async (data) => {
+    const response = await menuApi.post("/menu-items", data);
+    return response.data;
+  },
+  update: async (id, data) => {
+    const response = await menuApi.put(`/menu-items/${id}`, data);
+    return response.data;
+  },
+  remove: async (id) => {
+    await menuApi.delete(`/menu-items/${id}`);
+  },
 };

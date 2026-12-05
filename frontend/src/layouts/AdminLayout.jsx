@@ -13,10 +13,43 @@ export default function AdminLayout() {
               isActive ? "admin-link active" : "admin-link"
             }
           >
-            Tổng quan (Dashboard)
+            📊 Tổng quan (Dashboard)
           </NavLink>
+          <NavLink
+            to="/admin/categories"
+            className={({ isActive }) =>
+              isActive ? "admin-link active" : "admin-link"
+            }
+          >
+            📂 Quản lý Danh mục
+          </NavLink>
+          <NavLink
+            to="/admin/menu-items"
+            className={({ isActive }) =>
+              isActive ? "admin-link active" : "admin-link"
+            }
+          >
+            🧋 Quản lý Món nước
+          </NavLink>
+          <NavLink
+            to="/admin/tables"
+            className={({ isActive }) =>
+              isActive ? "admin-link active" : "admin-link"
+            }
+          >
+            🪑 Quản lý Bàn
+          </NavLink>
+          <NavLink
+            to="/admin/orders"
+            className={({ isActive }) =>
+              isActive ? "admin-link active" : "admin-link"
+            }
+          >
+            🧾 Quản lý Phiếu gọi món
+          </NavLink>
+          <hr className="admin-divider" />
           <Link to="/menu" className="admin-link">
-            ← Quay lại trang gọi món
+            ← Trang gọi món (Client)
           </Link>
         </nav>
       </aside>

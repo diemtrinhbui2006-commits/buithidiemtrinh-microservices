@@ -6,7 +6,6 @@ import java.util.Map;
 import com.example.order_service.dto.MenuItemResponse;
 import com.example.order_service.dto.OrderRequestDTO;
 import com.example.order_service.dto.OrderResponseDTO;
-import com.example.order_service.entity.Order;
 import com.example.order_service.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -30,18 +29,16 @@ public class OrderController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
-	// 2. Lay danh sach tat ca don hang
+	// 2. Lay danh sach tat ca don hang (DTO)
 	@GetMapping
-	public ResponseEntity<List<Order>> getAllOrders() {
-		return ResponseEntity.ok(orderService.getAllOrders());
+	public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
+		return ResponseEntity.ok(orderService.getAllOrderResponses());
 	}
 
-	// 3. Lay chi tiet don hang theo ID
+	// 3. Lay chi tiet don hang theo ID (DTO + Exception 404)
 	@GetMapping("/{id}")
-	public ResponseEntity<Order> getOrderById(@PathVariable Long id) {
-		return orderService.getOrderById(id)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<OrderResponseDTO> getOrderById(@PathVariable Long id) {
+		return ResponseEntity.ok(orderService.getOrderResponseById(id));
 	}
 
 	// 4. Cau C: Tao phieu goi mon / hoa don chuan RESTful POST /api/orders
@@ -53,23 +50,15 @@ public class OrderController {
 
 	// 5. Cap nhat trang thai don hang (PENDING, PREPARING, COMPLETED, CANCELLED)
 	@PutMapping("/{id}/status")
-	public ResponseEntity<Order> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> statusBody) {
-		String status = statusBody.get("status");
-		if (status == null || status.isBlank()) {
-			return ResponseEntity.badRequest().build();
-		}
-		return orderService.updateOrderStatus(id, status)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<OrderResponseDTO> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> statusBody) {
+		return ResponseEntity.ok(orderService.updateOrderStatusResponse(id, statusBody.get("status")));
 	}
 
 	// 6. Xoa don hang theo ID
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
-		if (orderService.deleteOrder(id)) {
-			return ResponseEntity.noContent().build();
-		}
-		return ResponseEntity.notFound().build();
+		orderService.deleteOrderById(id);
+		return ResponseEntity.noContent().build();
 	}
 
 	// 7. Cau B: Kiem tra giao tiep dong bo goi sang Menu Service qua MenuClient (RestClient)

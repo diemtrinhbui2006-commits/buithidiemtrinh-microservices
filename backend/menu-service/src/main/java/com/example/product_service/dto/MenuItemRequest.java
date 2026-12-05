@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 
 public record MenuItemRequest(
 	@NotBlank(message = "Tên món nước không được để trống")
-	@Size(max = 200, message = "Tên món nước tối đa 200 ký tự")
+	@Size(max = 150, message = "Tên món nước tối đa 150 ký tự")
 	String name,
 
 	String description,
@@ -19,5 +19,10 @@ public record MenuItemRequest(
 
 	Boolean isAvailable,
 
+	@Size(max = 255, message = "Đường dẫn hình ảnh tối đa 255 ký tự")
+	String imageUrl,
+
+	@NotNull(message = "Vui lòng chọn danh mục cho món nước")
+	@Positive(message = "Mã danh mục phải lớn hơn 0")
 	Long categoryId
 ) {}

@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -30,6 +31,7 @@ public class GlobalExceptionHandler {
 		response.put("status", HttpStatus.BAD_REQUEST.value());
 		response.put("message", "Dữ liệu yêu cầu không hợp lệ");
 		response.put("error", "Dữ liệu yêu cầu không hợp lệ (Validation Error)");
+		response.put("errors", errors);
 		response.put("details", errors);
 
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
@@ -93,6 +95,18 @@ public class GlobalExceptionHandler {
 		response.put("error", "Service phụ thuộc trả về lỗi không mong đợi");
 
 		return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
+	}
+
+	// 6b. Bat loi rang buoc / trung khoa (400 Bad Request)
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
+		Map<String, Object> response = new HashMap<>();
+		response.put("timestamp", LocalDateTime.now());
+		response.put("status", HttpStatus.BAD_REQUEST.value());
+		response.put("message", "Dữ liệu bị trùng hoặc đang được tham chiếu, không thể thực hiện!");
+		response.put("error", "Dữ liệu bị trùng hoặc đang được tham chiếu");
+
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
 	}
 
 	// 7. Bat cac loi he thong khac (500)

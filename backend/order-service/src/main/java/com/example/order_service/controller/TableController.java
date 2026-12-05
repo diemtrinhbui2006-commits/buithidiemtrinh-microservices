@@ -3,7 +3,8 @@ package com.example.order_service.controller;
 import java.util.List;
 import java.util.Map;
 
-import com.example.order_service.entity.DiningTable;
+import com.example.order_service.dto.TableRequestDTO;
+import com.example.order_service.dto.TableResponseDTO;
 import com.example.order_service.service.TableService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,38 +22,38 @@ public class TableController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<DiningTable>> getAll() {
-		return ResponseEntity.ok(service.getAll());
+	public ResponseEntity<List<TableResponseDTO>> getAll() {
+		return ResponseEntity.ok(service.getAllResponses());
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<DiningTable> getById(@PathVariable Long id) {
-		return service.getById(id)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<TableResponseDTO> getById(@PathVariable Long id) {
+		return ResponseEntity.ok(service.getResponseById(id));
 	}
 
 	@GetMapping("/number/{tableNumber}")
-	public ResponseEntity<DiningTable> getByTableNumber(@PathVariable Integer tableNumber) {
-		return service.getByTableNumber(tableNumber)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<TableResponseDTO> getByTableNumber(@PathVariable Integer tableNumber) {
+		return ResponseEntity.ok(service.getResponseByTableNumber(tableNumber));
 	}
 
 	@PostMapping
-	public ResponseEntity<DiningTable> create(@Valid @RequestBody DiningTable table) {
-		DiningTable created = service.create(table);
-		return ResponseEntity.status(HttpStatus.CREATED).body(created);
+	public ResponseEntity<TableResponseDTO> create(@Valid @RequestBody TableRequestDTO request) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(service.createFromRequest(request));
+	}
+
+	@PutMapping("/{id}")
+	public ResponseEntity<TableResponseDTO> update(@PathVariable Long id, @Valid @RequestBody TableRequestDTO request) {
+		return ResponseEntity.ok(service.updateFromRequest(id, request));
 	}
 
 	@PutMapping("/number/{tableNumber}/status")
-	public ResponseEntity<DiningTable> updateStatus(@PathVariable Integer tableNumber, @RequestBody Map<String, String> body) {
-		String status = body.get("status");
-		if (status == null || status.isBlank()) {
-			return ResponseEntity.badRequest().build();
-		}
-		return service.updateStatus(tableNumber, status)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<TableResponseDTO> updateStatus(@PathVariable Integer tableNumber, @RequestBody Map<String, String> body) {
+		return ResponseEntity.ok(service.updateStatusResponse(tableNumber, body.get("status")));
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
+		service.deleteById(id);
+		return ResponseEntity.noContent().build();
 	}
 }

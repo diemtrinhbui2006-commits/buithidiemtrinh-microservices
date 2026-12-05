@@ -2,8 +2,8 @@ package com.example.product_service.controller;
 
 import java.util.List;
 
+import com.example.product_service.dto.MenuItemRequest;
 import com.example.product_service.dto.MenuItemResponse;
-import com.example.product_service.entity.MenuItem;
 import com.example.product_service.service.MenuItemService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -31,33 +31,28 @@ public class MenuItemController {
 	}
 
 	@PostMapping
-	public ResponseEntity<MenuItem> create(@Valid @RequestBody MenuItem menuItem) {
-		MenuItem created = service.create(menuItem);
-		return ResponseEntity.status(HttpStatus.CREATED).body(created);
+	public ResponseEntity<MenuItemResponse> create(@Valid @RequestBody MenuItemRequest request) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(service.createFromRequest(request));
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<MenuItem> update(@PathVariable Long id, @Valid @RequestBody MenuItem menuItem) {
-		return service.update(id, menuItem)
-			.map(ResponseEntity::ok)
-			.orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<MenuItemResponse> update(@PathVariable Long id, @Valid @RequestBody MenuItemRequest request) {
+		return ResponseEntity.ok(service.updateFromRequest(id, request));
 	}
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (service.delete(id)) {
-			return ResponseEntity.noContent().build();
-		}
-		return ResponseEntity.notFound().build();
+		service.deleteById(id);
+		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping("/search")
-	public ResponseEntity<List<MenuItem>> searchByName(@RequestParam String name) {
-		return ResponseEntity.ok(service.searchByName(name));
+	public ResponseEntity<List<MenuItemResponse>> searchByName(@RequestParam String name) {
+		return ResponseEntity.ok(service.searchResponsesByName(name));
 	}
 
 	@GetMapping("/category/{categoryId}")
-	public ResponseEntity<List<MenuItem>> getByCategory(@PathVariable Long categoryId) {
-		return ResponseEntity.ok(service.getByCategory(categoryId));
+	public ResponseEntity<List<MenuItemResponse>> getByCategory(@PathVariable Long categoryId) {
+		return ResponseEntity.ok(service.getResponsesByCategory(categoryId));
 	}
 }
