@@ -45,11 +45,11 @@ public class OrderController {
 			.orElseGet(() -> ResponseEntity.notFound().build());
 	}
 
-	// 4. Tao don hang moi truc tiep
+	// 4. Cau C: Tao phieu goi mon / hoa don chuan RESTful POST /api/orders
 	@PostMapping
-	public ResponseEntity<Order> createOrder(@Valid @RequestBody Order order) {
-		Order created = orderService.createOrder(order);
-		return ResponseEntity.status(HttpStatus.CREATED).body(created);
+	public ResponseEntity<OrderResponseDTO> createOrder(@Valid @RequestBody OrderRequestDTO request) {
+		OrderResponseDTO response = orderService.createOrderSlip(request);
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
 	// 5. Cap nhat trang thai don hang (PENDING, PREPARING, COMPLETED, CANCELLED)

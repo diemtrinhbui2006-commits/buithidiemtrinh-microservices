@@ -2,10 +2,12 @@ package com.example.order_service.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class OrderItemRequestDTO {
 
 	@NotNull(message = "Mã món nước (menuItemId) không được để trống")
+	@Positive(message = "Mã món nước phải lớn hơn 0")
 	private Long menuItemId;
 
 	@NotNull(message = "Số lượng không được để trống")

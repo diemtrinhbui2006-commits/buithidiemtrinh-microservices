@@ -56,20 +56,31 @@ public class OrderService {
 		return orderRepository.findByStatus(status);
 	}
 
-	// ==================== NGHIEP VU LAB 03 ====================
+	// ==================== NGHIEP VU LAB 03 (CAU C) ====================
 	// "Khách hàng gọi món. Kiểm tra thông tin món, lấy đơn giá, tính tổng tiền và tạo phiếu gọi món."
 	@Transactional
 	public OrderResponseDTO createOrderSlip(OrderRequestDTO request) {
-		// 1. Kiem tra ban co hop le khong
-		DiningTable table = tableRepository.findByTableNumber(request.getTableNumber())
-			.orElseThrow(() -> new ResourceNotFoundException("Bàn số " + request.getTableNumber() + " không tồn tại trong quán!"));
+		// 1. Kiem tra ban neu khach ngoi tai ban (DINE_IN)
+		DiningTable table = null;
+		if (request.getTableNumber() != null) {
+			table = tableRepository.findByTableNumber(request.getTableNumber())
+				.orElseThrow(() -> new ResourceNotFoundException("Bàn số " + request.getTableNumber() + " không tồn tại trong quán!"));
+		}
 
 		Order order = new Order();
 		order.setOrderCode("ORD-" + System.currentTimeMillis() % 1000000);
-		order.setCustomerName(request.getCustomerName());
+		order.setCustomerName(
+			request.getCustomerName() != null && !request.getCustomerName().isBlank()
+				? request.getCustomerName()
+				: "Khách lẻ"
+		);
 		order.setCustomerPhone(request.getCustomerPhone());
 		order.setTableNumber(request.getTableNumber());
-		order.setOrderType(request.getOrderType() != null ? request.getOrderType() : "DINE_IN");
+		order.setOrderType(
+			request.getTableNumber() == null
+				? "TAKE_AWAY"
+				: (request.getOrderType() != null && !request.getOrderType().isBlank() ? request.getOrderType() : "DINE_IN")
+		);
 		order.setStatus("PREPARING");
 		order.setCreatedAt(LocalDateTime.now());
 
@@ -126,9 +137,11 @@ public class OrderService {
 		order.setTotalAmount(total);
 		Order savedOrder = orderRepository.save(order);
 
-		// Cap nhat trang thai ban sang OCCUPIED (Dang co khach ngoi)
-		table.setStatus("OCCUPIED");
-		tableRepository.save(table);
+		// Cap nhat trang thai ban sang OCCUPIED (Dang co khach ngoi) neu co chon ban
+		if (table != null) {
+			table.setStatus("OCCUPIED");
+			tableRepository.save(table);
+		}
 
 		return new OrderResponseDTO(
 			savedOrder.getId(),

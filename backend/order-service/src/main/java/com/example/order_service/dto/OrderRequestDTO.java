@@ -3,25 +3,26 @@ package com.example.order_service.dto;
 import java.util.List;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public class OrderRequestDTO {
 
-	@NotNull(message = "Số bàn không được để trống")
+	@Positive(message = "Số bàn phải lớn hơn 0")
 	private Integer tableNumber;
 
-	@NotBlank(message = "Tên khách hàng không được để trống")
+	@Size(max = 100, message = "Tên khách hàng tối đa 100 ký tự")
 	private String customerName;
 
+	@Size(max = 20, message = "Số điện thoại tối đa 20 ký tự")
 	private String customerPhone;
 
 	private String orderType = "DINE_IN"; // DINE_IN (tai ban), TAKE_AWAY (mang ve)
 
 	@NotEmpty(message = "Phiếu gọi món phải có ít nhất 1 món nước")
-	@Valid
-	private List<OrderItemRequestDTO> items;
+	private List<@NotNull(message = "Món gọi không được null") @Valid OrderItemRequestDTO> items;
 
 	public OrderRequestDTO() {
 	}
