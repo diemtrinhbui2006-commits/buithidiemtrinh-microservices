@@ -246,6 +246,12 @@ public class OrderService {
 		if (normalizedStatus.equalsIgnoreCase(existing.getStatus())) {
 			return toOrderResponseDTO(existing, "Đơn hàng đã ở trạng thái " + normalizedStatus + " trước đó");
 		}
+		if ("CANCELLED".equalsIgnoreCase(existing.getStatus())) {
+			throw new BusinessException("Đơn hàng đã bị hủy, không thể thay đổi trạng thái!");
+		}
+		if ("COMPLETED".equalsIgnoreCase(existing.getStatus()) && !"CANCELLED".equals(normalizedStatus)) {
+			throw new BusinessException("Đơn hàng đã hoàn tất, không thể chuyển về trạng thái trước đó!");
+		}
 
 		existing.setStatus(normalizedStatus);
 		Order saved = orderRepository.save(existing);

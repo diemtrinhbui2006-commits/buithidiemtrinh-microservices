@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import ThermalReceiptModal from "../../components/ThermalReceiptModal";
 import { orderService } from "../../services/orderService";
+import { paymentService } from "../../services/paymentService";
 import { formatApiError } from "../../utils/errorHelper";
 
 export default function OrderManagePage() {
@@ -59,6 +60,24 @@ export default function OrderManagePage() {
       await loadOrders();
     } catch (err) {
       setError(formatApiError(err, "Không thể xóa phiếu gọi món."));
+    }
+  };
+
+  const handleQuickPay = async (order) => {
+    setError("");
+    setSuccess("");
+    try {
+      const pay = await paymentService.create({
+        orderId: order.orderId,
+        paymentMethod: "CASH",
+        note: "Thu tiền từ Quản lý phiếu gọi món",
+      });
+      setSuccess(
+        `Đã thu tiền phiếu ${order.orderCode} (${pay.paymentCode}) — đồng bộ hoàn tất qua RabbitMQ!`
+      );
+      await loadOrders();
+    } catch (err) {
+      setError(formatApiError(err, "Không thể thanh toán phiếu gọi món."));
     }
   };
 
@@ -166,6 +185,16 @@ export default function OrderManagePage() {
                       </select>
                     </td>
                     <td className="action-cell">
+                      {(order.status === "PENDING" ||
+                        order.status === "PREPARING") && (
+                        <button
+                          type="button"
+                          className="btn-sm btn-toggle"
+                          onClick={() => handleQuickPay(order)}
+                        >
+                          💳 Thu tiền
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn-sm btn-edit"
@@ -176,6 +205,12 @@ export default function OrderManagePage() {
                       <button
                         type="button"
                         className="btn-sm btn-del"
+                        disabled={order.status === "COMPLETED"}
+                        title={
+                          order.status === "COMPLETED"
+                            ? "Không được xóa đơn đã hoàn tất"
+                            : "Xóa phiếu"
+                        }
                         onClick={() => handleDelete(order.orderId)}
                       >
                         🗑 Xóa

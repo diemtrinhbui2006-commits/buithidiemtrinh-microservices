@@ -4,6 +4,7 @@ import { categoryService } from "../../services/categoryService";
 import { menuService } from "../../services/menuService";
 import { tableService } from "../../services/tableService";
 import { orderService } from "../../services/orderService";
+import { paymentService } from "../../services/paymentService";
 import { formatApiError } from "../../utils/errorHelper";
 
 const CASH_DENOMINATIONS = [20000, 50000, 100000, 200000, 500000];
@@ -20,7 +21,9 @@ export default function PosPage() {
 
   const [cart, setCart] = useState([]);
   const [customerName, setCustomerName] = useState("Khách tại quán");
+  const [paymentMethod, setPaymentMethod] = useState("CASH");
   const [cashGiven, setCashGiven] = useState(0);
+  const [receiptCashGiven, setReceiptCashGiven] = useState(0);
 
   const [size, setSize] = useState("M");
   const [sugarLevel, setSugarLevel] = useState("100%");
@@ -137,11 +140,18 @@ export default function PosPage() {
         })),
       };
 
+      const paidCash = Number(cashGiven || 0);
       let created = await orderService.create(payload);
       if (completeImmediately && created?.orderId) {
-        created = await orderService.updateStatus(created.orderId, "COMPLETED");
+        await paymentService.create({
+          orderId: created.orderId,
+          paymentMethod,
+          note: `Thanh toán tại quầy POS (${paymentMethod})`,
+        });
+        created = { ...created, status: "COMPLETED" };
       }
 
+      setReceiptCashGiven(paidCash);
       setReceiptOrder(created);
       setCart([]);
       setCashGiven(0);
@@ -397,6 +407,20 @@ export default function PosPage() {
             </div>
 
             <div className="cash-input-row">
+              <label>Phương thức:</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+                style={{ padding: "6px 8px", borderRadius: "6px", border: "1px solid #cbd5e1" }}
+              >
+                <option value="CASH">💵 Tiền mặt</option>
+                <option value="VNPAY_QR">📱 VNPay QR</option>
+                <option value="MOMO_QR">🟣 MoMo QR</option>
+                <option value="CARD">💳 Thẻ</option>
+              </select>
+            </div>
+
+            <div className="cash-input-row">
               <label>Khách đưa:</label>
               <input
                 type="number"
@@ -437,7 +461,7 @@ export default function PosPage() {
 
       <ThermalReceiptModal
         order={receiptOrder}
-        cashGiven={cashGiven}
+        cashGiven={receiptCashGiven}
         onClose={() => setReceiptOrder(null)}
       />
     </div>
