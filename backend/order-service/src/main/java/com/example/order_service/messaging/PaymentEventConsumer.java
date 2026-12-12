@@ -28,7 +28,8 @@ public class PaymentEventConsumer {
 		}
 
 		String targetStatus = "REFUNDED".equalsIgnoreCase(event.status()) ? "CANCELLED" : "COMPLETED";
-		orderService.updateOrderStatusResponse(event.orderId(), targetStatus);
-		log.info("[Order Service - Consumer] Đã cập nhật đơn {} -> {}", event.orderCode(), targetStatus);
+		var updated = orderService.updateOrderStatusResponse(event.orderId(), targetStatus);
+		log.info("[Order Service - Consumer] Kết quả xử lý đơn {} -> {} ({})",
+			event.orderCode(), updated.getStatus(), updated.getMessage());
 	}
 }

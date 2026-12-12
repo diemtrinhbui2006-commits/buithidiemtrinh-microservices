@@ -510,6 +510,71 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "3. Câu C - Tác Vụ Định Kỳ & Cảnh Báo RabbitMQ (@Scheduled)",
+			"item": [
+				{
+					"name": "3.1 Kích Hoạt Cảnh Báo Món Sắp Hết (Menu Service 8081)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8081/api/menu-items/check-alerts",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8081",
+							"path": ["api", "menu-items", "check-alerts"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.2 Kích Hoạt Cảnh Báo Kho Nguyên Liệu (Inventory Service 8083)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/check-alerts",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "check-alerts"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.3 Kích Hoạt Tổng Hợp Đơn Chờ (Order Service 8082)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8082/api/orders/check-pending-alerts",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8082",
+							"path": ["api", "orders", "check-pending-alerts"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.4 Xem Danh Sách Cảnh Báo Đã Nhận Từ RabbitMQ (Order Service 8082)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8082/api/orders/alerts",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8082",
+							"path": ["api", "orders", "alerts"]
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"variable": [

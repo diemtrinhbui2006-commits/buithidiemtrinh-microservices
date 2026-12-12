@@ -6,6 +6,9 @@ import java.util.Map;
 import com.example.order_service.dto.MenuItemResponse;
 import com.example.order_service.dto.OrderRequestDTO;
 import com.example.order_service.dto.OrderResponseDTO;
+import com.example.order_service.dto.SystemAlertEvent;
+import com.example.order_service.messaging.OrderAlertScheduler;
+import com.example.order_service.messaging.SystemAlertConsumer;
 import com.example.order_service.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -18,9 +21,17 @@ import org.springframework.web.bind.annotation.*;
 public class OrderController {
 
 	private final OrderService orderService;
+	private final OrderAlertScheduler alertScheduler;
+	private final SystemAlertConsumer alertConsumer;
 
-	public OrderController(OrderService orderService) {
+	public OrderController(
+		OrderService orderService,
+		OrderAlertScheduler alertScheduler,
+		SystemAlertConsumer alertConsumer
+	) {
 		this.orderService = orderService;
+		this.alertScheduler = alertScheduler;
+		this.alertConsumer = alertConsumer;
 	}
 
 	// 1. Lay danh sach tat ca don hang (DTO)
@@ -71,5 +82,16 @@ public class OrderController {
 	@GetMapping("/menu-item/{id}")
 	public ResponseEntity<MenuItemResponse> getMenuItem(@PathVariable Long id) {
 		return ResponseEntity.ok(orderService.getMenuItem(id));
+	}
+
+	// 7. Lab 05 Cau C.4: Kich hoat kiem tra don cho & xem danh sach canh bao RabbitMQ
+	@PostMapping("/check-pending-alerts")
+	public ResponseEntity<SystemAlertEvent> triggerPendingAlert() {
+		return ResponseEntity.ok(alertScheduler.checkAndPublishPendingOrderAlerts());
+	}
+
+	@GetMapping("/alerts")
+	public ResponseEntity<List<SystemAlertEvent>> getRecentAlerts() {
+		return ResponseEntity.ok(alertConsumer.getRecentAlerts());
 	}
 }

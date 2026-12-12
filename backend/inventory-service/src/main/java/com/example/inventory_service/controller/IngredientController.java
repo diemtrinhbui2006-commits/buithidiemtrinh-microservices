@@ -7,6 +7,8 @@ import com.example.inventory_service.dto.IngredientResponse;
 import com.example.inventory_service.dto.InventoryTransactionResponse;
 import com.example.inventory_service.dto.MenuItemSummaryResponse;
 import com.example.inventory_service.dto.StockMovementRequest;
+import com.example.inventory_service.dto.SystemAlertEvent;
+import com.example.inventory_service.messaging.InventoryAlertScheduler;
 import com.example.inventory_service.service.IngredientService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -19,9 +21,11 @@ import org.springframework.web.bind.annotation.*;
 public class IngredientController {
 
 	private final IngredientService service;
+	private final InventoryAlertScheduler alertScheduler;
 
-	public IngredientController(IngredientService service) {
+	public IngredientController(IngredientService service, InventoryAlertScheduler alertScheduler) {
 		this.service = service;
+		this.alertScheduler = alertScheduler;
 	}
 
 	@GetMapping
@@ -84,6 +88,11 @@ public class IngredientController {
 		@Valid @RequestBody StockMovementRequest request
 	) {
 		return ResponseEntity.ok(service.adjustStock(id, request));
+	}
+
+	@PostMapping("/check-alerts")
+	public ResponseEntity<SystemAlertEvent> triggerAlertCheck() {
+		return ResponseEntity.ok(alertScheduler.checkAndPublishLowStockAlerts());
 	}
 
 	@DeleteMapping("/{id}")

@@ -26,6 +26,11 @@ public class RabbitMQConfig {
 	public static final String PAYMENT_QUEUE = "cafe.order.payment.queue";
 	public static final String PAYMENT_ROUTING_KEY = "cafe.payment.completed";
 
+	// Lab 05 Cau C.4: Kenh canh bao / thong bao tu dong (@Scheduled + RabbitMQ)
+	public static final String ALERT_EXCHANGE = "cafe.alert.exchange";
+	public static final String ALERT_QUEUE = "cafe.system.alert.queue";
+	public static final String ALERT_ROUTING_KEY = "cafe.alert.notify";
+
 	@Bean
 	public Queue emailQueue() {
 		return new Queue(QUEUE_NAME, true);
@@ -68,6 +73,23 @@ public class RabbitMQConfig {
 		return BindingBuilder.bind(orderPaymentQueue)
 			.to(cafePaymentExchange)
 			.with(PAYMENT_ROUTING_KEY);
+	}
+
+	@Bean
+	public DirectExchange cafeAlertExchange() {
+		return new DirectExchange(ALERT_EXCHANGE, true, false);
+	}
+
+	@Bean
+	public Queue systemAlertQueue() {
+		return new Queue(ALERT_QUEUE, true);
+	}
+
+	@Bean
+	public Binding systemAlertBinding(Queue systemAlertQueue, DirectExchange cafeAlertExchange) {
+		return BindingBuilder.bind(systemAlertQueue)
+			.to(cafeAlertExchange)
+			.with(ALERT_ROUTING_KEY);
 	}
 
 	@Bean

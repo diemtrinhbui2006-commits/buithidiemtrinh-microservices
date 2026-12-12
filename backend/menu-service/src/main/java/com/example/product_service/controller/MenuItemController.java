@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.example.product_service.dto.MenuItemRequest;
 import com.example.product_service.dto.MenuItemResponse;
+import com.example.product_service.dto.SystemAlertEvent;
+import com.example.product_service.messaging.MenuAlertScheduler;
 import com.example.product_service.service.MenuItemService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -16,9 +18,11 @@ import org.springframework.web.bind.annotation.*;
 public class MenuItemController {
 
 	private final MenuItemService service;
+	private final MenuAlertScheduler alertScheduler;
 
-	public MenuItemController(MenuItemService service) {
+	public MenuItemController(MenuItemService service, MenuAlertScheduler alertScheduler) {
 		this.service = service;
+		this.alertScheduler = alertScheduler;
 	}
 
 	@GetMapping
@@ -66,5 +70,10 @@ public class MenuItemController {
 		@RequestParam(defaultValue = "10") int size
 	) {
 		return ResponseEntity.ok(service.filterResponses(name, categoryId, available, page, size));
+	}
+
+	@PostMapping("/check-alerts")
+	public ResponseEntity<SystemAlertEvent> triggerAlertCheck() {
+		return ResponseEntity.ok(alertScheduler.checkAndPublishLowStockAlerts());
 	}
 }

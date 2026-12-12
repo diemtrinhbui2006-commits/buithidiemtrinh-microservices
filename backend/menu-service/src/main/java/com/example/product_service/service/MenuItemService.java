@@ -8,9 +8,13 @@ import com.example.product_service.dto.OrderPlacedEvent;
 import com.example.product_service.dto.OrderPlacedItem;
 import com.example.product_service.entity.Category;
 import com.example.product_service.entity.MenuItem;
+import com.example.product_service.entity.ProcessedOrderEvent;
 import com.example.product_service.exception.ResourceNotFoundException;
 import com.example.product_service.repository.CategoryRepository;
 import com.example.product_service.repository.MenuItemRepository;
+import com.example.product_service.repository.ProcessedOrderEventRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -20,12 +24,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MenuItemService {
 
+	private static final Logger log = LoggerFactory.getLogger(MenuItemService.class);
+
 	private final MenuItemRepository repository;
 	private final CategoryRepository categoryRepository;
+	private final ProcessedOrderEventRepository processedOrderEventRepository;
 
-	public MenuItemService(MenuItemRepository repository, CategoryRepository categoryRepository) {
+	public MenuItemService(
+		MenuItemRepository repository,
+		CategoryRepository categoryRepository,
+		ProcessedOrderEventRepository processedOrderEventRepository
+	) {
 		this.repository = repository;
 		this.categoryRepository = categoryRepository;
+		this.processedOrderEventRepository = processedOrderEventRepository;
 	}
 
 	public MenuItemResponse toResponse(MenuItem item) {
@@ -142,6 +154,12 @@ public class MenuItemService {
 			throw new IllegalArgumentException("Danh sách món trong Message rỗng!");
 		}
 
+		// Idempotency check (Lab 05 Cau C.2.f): tranh tru ton kho trung lap neu nhan lai cung 1 Message
+		if (processedOrderEventRepository.existsByOrderCode(event.orderCode())) {
+			log.info("Đơn {} đã được cập nhật tồn kho trước đó, bỏ qua message trùng lặp.", event.orderCode());
+			return;
+		}
+
 		for (OrderPlacedItem item : event.items()) {
 			if (item == null || item.menuItemId() == null || item.menuItemId() <= 0) {
 				throw new IllegalArgumentException("Mã món nước (menuItemId) trong Message phải lớn hơn 0!");
@@ -168,5 +186,7 @@ public class MenuItemService {
 				+ "]: tồn kho " + currentStock + " -> " + remaining
 				+ ", lượt gọi = " + menuItem.getOrderCount());
 		}
+
+		processedOrderEventRepository.save(new ProcessedOrderEvent(event.orderCode()));
 	}
 }

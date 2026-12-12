@@ -243,6 +243,10 @@ public class OrderService {
 		Order existing = orderRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
 
+		if (normalizedStatus.equalsIgnoreCase(existing.getStatus())) {
+			return toOrderResponseDTO(existing, "Đơn hàng đã ở trạng thái " + normalizedStatus + " trước đó");
+		}
+
 		existing.setStatus(normalizedStatus);
 		Order saved = orderRepository.save(existing);
 
