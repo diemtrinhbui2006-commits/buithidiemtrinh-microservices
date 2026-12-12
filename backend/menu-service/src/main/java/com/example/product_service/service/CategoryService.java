@@ -1,7 +1,6 @@
 package com.example.product_service.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.example.product_service.dto.CategoryRequest;
 import com.example.product_service.dto.CategoryResponse;
@@ -58,14 +57,5 @@ public class CategoryService {
 			throw new ResourceNotFoundException("Không tìm thấy danh mục: " + id);
 		}
 		repository.deleteById(id);
-	}
-
-	// Giu tuong thich noi bo
-	public List<Category> getAll() {
-		return repository.findAll();
-	}
-
-	public Optional<Category> getById(Long id) {
-		return repository.findById(id);
 	}
 }

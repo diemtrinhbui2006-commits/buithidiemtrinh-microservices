@@ -16,10 +16,15 @@ public class RabbitMQConfig {
 	public static final String QUEUE_NAME = "email.queue";
 	public static final String JSON_QUEUE_NAME = "email.json.queue";
 
-	// Cau D: Nghiep vu Quan nuoc - Giao tiep bat dong bo Order Service -> Menu Service
+	// Cau D: Nghiep vu Quan nuoc - Giao tiep bat dong bo Order Service -> Menu Service & Inventory Service
 	public static final String ORDER_EXCHANGE = "cafe.order.exchange";
 	public static final String ORDER_QUEUE = "cafe.menu.stock.queue";
 	public static final String ORDER_ROUTING_KEY = "cafe.order.placed";
+
+	// Lab 05: Nghiep vu Thanh toan - Giao tiep bat dong bo Payment Service -> Order Service
+	public static final String PAYMENT_EXCHANGE = "cafe.payment.exchange";
+	public static final String PAYMENT_QUEUE = "cafe.order.payment.queue";
+	public static final String PAYMENT_ROUTING_KEY = "cafe.payment.completed";
 
 	@Bean
 	public Queue emailQueue() {
@@ -46,6 +51,23 @@ public class RabbitMQConfig {
 		return BindingBuilder.bind(menuStockQueue)
 			.to(cafeOrderExchange)
 			.with(ORDER_ROUTING_KEY);
+	}
+
+	@Bean
+	public DirectExchange cafePaymentExchange() {
+		return new DirectExchange(PAYMENT_EXCHANGE, true, false);
+	}
+
+	@Bean
+	public Queue orderPaymentQueue() {
+		return new Queue(PAYMENT_QUEUE, true);
+	}
+
+	@Bean
+	public Binding orderPaymentBinding(Queue orderPaymentQueue, DirectExchange cafePaymentExchange) {
+		return BindingBuilder.bind(orderPaymentQueue)
+			.to(cafePaymentExchange)
+			.with(PAYMENT_ROUTING_KEY);
 	}
 
 	@Bean

@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import com.example.order_service.client.MenuClient;
 import com.example.order_service.dto.MenuItemResponse;
@@ -96,22 +95,6 @@ public class OrderService {
 		Order order = orderRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
 		return toOrderResponseDTO(order, "Lấy chi tiết phiếu gọi món thành công");
-	}
-
-	public List<Order> getAllOrders() {
-		return orderRepository.findByOrderByCreatedAtDesc();
-	}
-
-	public Optional<Order> getOrderById(Long id) {
-		return orderRepository.findById(id);
-	}
-
-	public Optional<Order> getOrderByCode(String orderCode) {
-		return orderRepository.findByOrderCode(orderCode);
-	}
-
-	public List<Order> getOrdersByStatus(String status) {
-		return orderRepository.findByStatus(status);
 	}
 
 	// ==================== NGHIEP VU LAB 03 + LAB 04 (CAU D) ====================

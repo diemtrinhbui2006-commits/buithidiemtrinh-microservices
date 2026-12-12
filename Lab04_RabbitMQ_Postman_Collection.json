@@ -1,0 +1,391 @@
+{
+	"info": {
+		"_postman_id": "8e5bd928-5188-4bc6-ae82-lab04rabbitmq",
+		"name": "Lab 04 - RabbitMQ Microservices (Quán Nước)",
+		"description": "Collection test RabbitMQ (Câu C & Câu D - Lab 04) cho project buithidiemtrinh-microservices.\n- Menu Service: http://localhost:8081\n- Order Service: http://localhost:8082\n- RabbitMQ Management UI: http://localhost:15672 (guest / guest)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Câu C - Demo RabbitMQ (order-service)",
+			"item": [
+				{
+					"name": "1. Demo Gửi Message String (email.queue)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Phan hoi nhanh (~1s, khong cho 5s gui mail)\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(3000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8082/api/demo/order",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"demo",
+								"order"
+							]
+						},
+						"description": "Gửi 1 message dạng String vào queue `email.queue`. Postman phản hồi sau ~1s, còn Consumer xử lý gửi mail mất 5s dưới nền."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Demo Gửi 20 Request Đồng Thời (email.queue)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"for (let i = 1; i <= 20; i++) {",
+									"    pm.sendRequest({",
+									"        url: pm.request.url.toString(),",
+									"        method: \"POST\"",
+									"    }, function (err, res) {",
+									"        if (err) {",
+									"            console.log(err);",
+									"        } else {",
+									"            console.log(\"Request \" + i + \": \" + res.responseTime + \" ms\");",
+									"        }",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8082/api/demo/order",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"demo",
+								"order"
+							]
+						},
+						"description": "Dùng cho Mục 11 & Mục 12 Lab 04: Bắn 1 request chính + 20 request đồng thời qua Post-response script để quan sát Ready / Unacked / Total trên RabbitMQ UI."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Demo Gửi Message JSON DTO (email.json.queue)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderCode\": \"ORD-999\",\n  \"customerEmail\": \"diemtrinh@example.com\",\n  \"customerName\": \"Bùi Thị Diễm Trinh\",\n  \"totalAmount\": 85000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8082/api/demo/order-json",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"demo",
+								"order-json"
+							]
+						},
+						"description": "Gửi EmailMessageDTO dạng JSON vào `email.json.queue`."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Demo JSON Không Hợp Lệ (Validation 400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderCode\": \"\",\n  \"customerEmail\": \"email-khong-hop-le\",\n  \"customerName\": \"\",\n  \"totalAmount\": -5000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8082/api/demo/order-json",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"demo",
+								"order-json"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Câu D - Nghiệp Vụ Quán Nước (order-service -> menu-service)",
+			"item": [
+				{
+					"name": "1. Lấy Danh Sách Món (Menu Service)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8081/api/menu-items",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"api",
+								"menu-items"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. Kiểm Tra Tồn Kho Món ID=1 (Trước & Sau Đặt)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8081/api/menu-items/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"api",
+								"menu-items",
+								"1"
+							]
+						},
+						"description": "Kiểm tra `stockQuantity`, `orderCount`, `isAvailable` của món ID=1 trước và sau khi tạo đơn hàng."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Tạo Phiếu Gọi Món -> Gửi RabbitMQ (Case 1, 2, 3)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"Co ma don hang (orderCode)\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.orderCode).to.be.a(\"string\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tableNumber\": 1,\n  \"customerName\": \"Nguyễn Văn Test\",\n  \"customerPhone\": \"0901234567\",\n  \"orderType\": \"DINE_IN\",\n  \"items\": [\n    {\n      \"menuItemId\": 1,\n      \"quantity\": 2,\n      \"size\": \"M\",\n      \"sugarLevel\": \"70%\",\n      \"iceLevel\": \"50%\",\n      \"toppingNotes\": \"Ít đá\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8082/api/orders",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"orders"
+							]
+						},
+						"description": "Order Service gọi RestClient sang Menu Service kiểm tra món/giá, lưu Order vào SQL Server, rồi gửi OrderPlacedEvent qua `cafe.order.exchange` (`cafe.order.placed`) tới `cafe.menu.stock.queue`."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Tạo 5 Đơn Đồng Thời (Case 4)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"for (let i = 1; i <= 5; i++) {",
+									"    pm.sendRequest({",
+									"        url: pm.request.url.toString(),",
+									"        method: \"POST\",",
+									"        header: { \"Content-Type\": \"application/json\" },",
+									"        body: {",
+									"            mode: \"raw\",",
+									"            raw: pm.request.body.raw",
+									"        }",
+									"    }, function (err, res) {",
+									"        console.log(\"Order \" + i + \": \" + (err ? err : res.code + \" (\" + res.responseTime + \" ms)\"));",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tableNumber\": 2,\n  \"customerName\": \"Khách Test Đồng Thời\",\n  \"customerPhone\": \"0909888777\",\n  \"orderType\": \"DINE_IN\",\n  \"items\": [\n    {\n      \"menuItemId\": 2,\n      \"quantity\": 1,\n      \"size\": \"L\",\n      \"sugarLevel\": \"50%\",\n      \"iceLevel\": \"100%\",\n      \"toppingNotes\": \"\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8082/api/orders",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. Lấy Danh Sách Đơn Hàng (Order Service)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8082/api/orders",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. Test Đặt Quá Tồn Kho (RestClient Validation)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tableNumber\": 1,\n  \"customerName\": \"Test Quá Tồn Kho\",\n  \"orderType\": \"DINE_IN\",\n  \"items\": [\n    {\n      \"menuItemId\": 1,\n      \"quantity\": 9999\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8082/api/orders",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"api",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

@@ -1,7 +1,6 @@
 package com.example.product_service.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.example.product_service.dto.MenuItemRequest;
 import com.example.product_service.dto.MenuItemResponse;
@@ -150,14 +149,5 @@ public class MenuItemService {
 				+ "]: tồn kho " + currentStock + " -> " + remaining
 				+ ", lượt gọi = " + menuItem.getOrderCount());
 		}
-	}
-
-	// Giu tuong thich noi bo
-	public List<MenuItem> getAll() {
-		return repository.findAll();
-	}
-
-	public Optional<MenuItem> getById(Long id) {
-		return repository.findById(id);
 	}
 }
