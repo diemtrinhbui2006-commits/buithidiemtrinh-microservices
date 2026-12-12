@@ -6,12 +6,15 @@ import MenuListPage from "../pages/client/MenuListPage";
 import MenuItemDetailPage from "../pages/client/MenuItemDetailPage";
 import OrderSuccessPage from "../pages/client/OrderSuccessPage";
 import OrderHistoryPage from "../pages/client/OrderHistoryPage";
+import LoginPage from "../pages/client/LoginPage";
 import DashboardPage from "../pages/admin/DashboardPage";
 import PosPage from "../pages/admin/PosPage";
 import CategoryManagePage from "../pages/admin/CategoryManagePage";
 import MenuManagePage from "../pages/admin/MenuManagePage";
 import TableManagePage from "../pages/admin/TableManagePage";
 import OrderManagePage from "../pages/admin/OrderManagePage";
+import InventoryManagePage from "../pages/admin/InventoryManagePage";
+import PaymentManagePage from "../pages/admin/PaymentManagePage";
 
 export default function AppRoutes({ selectedItems, setSelectedItems }) {
   const cartCount = selectedItems.reduce(
@@ -38,6 +41,7 @@ export default function AppRoutes({ selectedItems, setSelectedItems }) {
         />
         <Route path="/order-success" element={<OrderSuccessPage />} />
         <Route path="/orders" element={<OrderHistoryPage />} />
+        <Route path="/login" element={<LoginPage />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>
@@ -47,6 +51,8 @@ export default function AppRoutes({ selectedItems, setSelectedItems }) {
         <Route path="menu-items" element={<MenuManagePage />} />
         <Route path="tables" element={<TableManagePage />} />
         <Route path="orders" element={<OrderManagePage />} />
+        <Route path="inventory" element={<InventoryManagePage />} />
+        <Route path="payments" element={<PaymentManagePage />} />
       </Route>
     </Routes>
   );

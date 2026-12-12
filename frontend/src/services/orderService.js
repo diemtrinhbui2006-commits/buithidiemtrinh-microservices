@@ -20,4 +20,12 @@ export const orderService = {
   remove: async (id) => {
     await orderApi.delete(`/orders/${id}`);
   },
+  triggerPendingAlert: async () => {
+    const response = await orderApi.post("/orders/check-pending-alerts");
+    return response.data;
+  },
+  getAlerts: async () => {
+    const response = await orderApi.get("/orders/alerts");
+    return response.data;
+  },
 };

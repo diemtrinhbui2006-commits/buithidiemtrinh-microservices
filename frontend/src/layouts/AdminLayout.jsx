@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { getCurrentUser } from "../services/authService";
+import { inventoryService } from "../services/inventoryService";
 import { menuService } from "../services/menuService";
+import { paymentService } from "../services/paymentService";
 import { tableService } from "../services/tableService";
 
 const PAGE_TITLES = {
@@ -10,31 +13,45 @@ const PAGE_TITLES = {
   "/admin/menu-items": "🧋 Quản lý Thực đơn (Menu Items)",
   "/admin/tables": "🪑 Sơ đồ & Quản lý Bàn Phục vụ",
   "/admin/orders": "🧾 Lịch sử Phiếu gọi món & In Bill",
+  "/admin/inventory": "📦 Quản lý Kho Nguyên liệu (Inventory)",
+  "/admin/payments": "💳 Quản lý Thanh toán & Hoàn tiền",
 };
 
 export default function AdminLayout() {
   const location = useLocation();
   const [clock, setClock] = useState(new Date().toLocaleTimeString("vi-VN"));
+  const [currentUser, setCurrentUser] = useState(getCurrentUser());
   const [serviceStatus, setServiceStatus] = useState({
     menu: true,
     order: true,
+    inventory: true,
+    payment: true,
   });
 
   useEffect(() => {
     const timer = setInterval(() => {
       setClock(new Date().toLocaleTimeString("vi-VN"));
     }, 1000);
-    return () => clearInterval(timer);
+    const onAuthChanged = () => setCurrentUser(getCurrentUser());
+    window.addEventListener("mock-auth-changed", onAuthChanged);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("mock-auth-changed", onAuthChanged);
+    };
   }, []);
 
   const checkHealth = async () => {
-    const [m, o] = await Promise.allSettled([
+    const [m, o, i, p] = await Promise.allSettled([
       menuService.getAll(),
       tableService.getAll(),
+      inventoryService.getAll(),
+      paymentService.getSummary(),
     ]);
     setServiceStatus({
       menu: m.status === "fulfilled",
       order: o.status === "fulfilled",
+      inventory: i.status === "fulfilled",
+      payment: p.status === "fulfilled",
     });
   };
 
@@ -51,17 +68,19 @@ export default function AdminLayout() {
           <span className="admin-brand-icon">☕</span>
           <div>
             <div>TRINH&apos;S COFFEE</div>
-            <small>Quản lý Microservices</small>
+            <small>4 Microservices · Lab 05</small>
           </div>
         </div>
 
-        <div className="admin-profile-card">
-          <div className="admin-avatar">DT</div>
+        <Link to="/login" className="admin-profile-card" title="Đổi tài khoản giả lập">
+          <div className="admin-avatar">{currentUser.avatar}</div>
           <div>
-            <div className="admin-profile-name">Bùi Thị Diễm Trinh</div>
-            <span className="admin-role-badge">ADMIN · CCQ2411D</span>
+            <div className="admin-profile-name">{currentUser.fullName}</div>
+            <span className="admin-role-badge">
+              {currentUser.role} · Đổi TK ⇄
+            </span>
           </div>
-        </div>
+        </Link>
 
         <nav className="admin-nav">
           <NavLink
@@ -113,6 +132,22 @@ export default function AdminLayout() {
           >
             🧾 Lịch sử Phiếu &amp; In Bill
           </NavLink>
+          <NavLink
+            to="/admin/inventory"
+            className={({ isActive }) =>
+              isActive ? "admin-link active" : "admin-link"
+            }
+          >
+            📦 Kho Nguyên liệu
+          </NavLink>
+          <NavLink
+            to="/admin/payments"
+            className={({ isActive }) =>
+              isActive ? "admin-link active" : "admin-link"
+            }
+          >
+            💳 Thanh toán (Payment)
+          </NavLink>
           <hr className="admin-divider" />
           <Link to="/menu" className="admin-link">
             ← Trang khách hàng (Client)
@@ -134,6 +169,16 @@ export default function AdminLayout() {
                 className={`svc-pill ${serviceStatus.order ? "online" : "offline"}`}
               >
                 <span className="svc-dot" /> Order :8082
+              </span>
+              <span
+                className={`svc-pill ${serviceStatus.inventory ? "online" : "offline"}`}
+              >
+                <span className="svc-dot" /> Inventory :8083
+              </span>
+              <span
+                className={`svc-pill ${serviceStatus.payment ? "online" : "offline"}`}
+              >
+                <span className="svc-dot" /> Payment :8084
               </span>
             </div>
           </div>

@@ -4,11 +4,12 @@ export default function HomePage() {
   return (
     <section className="home-page">
       <div className="hero-banner">
-        <span className="hero-badge">Lab 03 · Microservices &amp; ReactJS</span>
+        <span className="hero-badge">Lab 05 · 4 Microservices &amp; RabbitMQ</span>
         <h1>Quản lý Quán Nước · Cafe · Trà Sữa</h1>
         <p>
           Khách hàng xem thực đơn, chọn topping/size/đường/đá và tạo phiếu gọi
-          món trực tiếp qua kiến trúc Microservices.
+          món qua kiến trúc 4 Microservices (Menu, Order, Inventory, Payment) kết
+          hợp RestClient và RabbitMQ.
         </p>
         <div className="hero-actions">
           <Link to="/menu" className="btn-hero-primary">
@@ -17,29 +18,39 @@ export default function HomePage() {
           <Link to="/admin" className="btn-hero-secondary">
             📊 Khu vực Quản trị
           </Link>
+          <Link to="/login" className="btn-hero-secondary">
+            🔐 Đăng nhập giả lập
+          </Link>
         </div>
       </div>
 
       <div className="arch-grid">
         <div className="arch-card">
-          <h3>ReactJS Frontend (Port 5173)</h3>
-          <p>
-            Giao tiếp RESTful API thông qua Axios (`menuApi` &amp; `orderApi`),
-            cấu hình biến môi trường `.env` và React Router DOM.
-          </p>
-        </div>
-        <div className="arch-card">
           <h3>Menu Service (Port 8081 · MySQL)</h3>
           <p>
-            Quản lý danh mục đồ uống (`categories`) và thực đơn món nước
-            (`menu_items`) kèm CORS tập trung (`CorsConfig`).
+            Quản lý danh mục (`categories`), thực đơn (`menu_items`), tồn kho
+            món và cập nhật lượt gọi bất đồng bộ qua RabbitMQ.
           </p>
         </div>
         <div className="arch-card">
           <h3>Order Service (Port 8082 · SQL Server)</h3>
           <p>
-            Tiếp nhận phiếu gọi món (`tables`, `orders`, `order_items`), gọi
-            sang Menu Service bằng `RestClient` để kiểm tra món và đơn giá.
+            Quản lý bàn (`tables`), phiếu gọi món (`orders`), kiểm tra món qua
+            `RestClient` và phát/nhận sự kiện `RabbitMQ`.
+          </p>
+        </div>
+        <div className="arch-card">
+          <h3>Inventory Service (Port 8083 · MySQL)</h3>
+          <p>
+            Quản lý nguyên liệu (`ingredients`), nhập/xuất kho, cảnh báo định kỳ
+            `@Scheduled` và trừ ly tự động theo đơn hàng.
+          </p>
+        </div>
+        <div className="arch-card">
+          <h3>Payment Service (Port 8084 · SQL Server)</h3>
+          <p>
+            Xử lý thanh toán &amp; hoàn tiền (`payments`), xác thực đơn qua
+            `RestClient` và đồng bộ trạng thái đơn qua RabbitMQ.
           </p>
         </div>
       </div>

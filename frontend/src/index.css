@@ -1491,3 +1491,159 @@ a {
     border: none;
   }
 }
+
+/* Lab 05: Mock Auth, Alert Feed & Responsive */
+.navbar-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-pill {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 6px 12px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.user-pill small {
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+.login-page-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.login-card {
+  max-width: 540px;
+  width: 100%;
+}
+
+.login-sub {
+  color: #64748b;
+  font-size: 0.9rem;
+  margin: 6px 0 16px;
+}
+
+.mock-active-banner {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.mock-roles-list h3 {
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+  color: #334155;
+}
+
+.mock-role-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mock-role-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mock-role-btn.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.mock-role-btn small {
+  display: block;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.mock-role-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #1e3a8a;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.alert-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alert-feed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+}
+
+.alert-feed-msg {
+  flex: 1;
+  min-width: 200px;
+}
+
+.alert-feed-time {
+  color: #64748b;
+  font-family: Consolas, monospace;
+}
+
+@media (max-width: 768px) {
+  .navbar-inner {
+    flex-wrap: wrap;
+  }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-topbar {
+    padding: 12px 14px;
+  }
+  .service-pills {
+    flex-wrap: wrap;
+  }
+  .admin-search-input {
+    min-width: 100%;
+  }
+}

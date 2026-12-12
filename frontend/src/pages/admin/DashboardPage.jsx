@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { categoryService } from "../../services/categoryService";
+import { inventoryService } from "../../services/inventoryService";
 import { menuService } from "../../services/menuService";
-import { tableService } from "../../services/tableService";
 import { orderService } from "../../services/orderService";
+import { paymentService } from "../../services/paymentService";
+import { tableService } from "../../services/tableService";
 import { formatApiError } from "../../utils/errorHelper";
 
 export default function DashboardPage() {
@@ -16,78 +18,118 @@ export default function DashboardPage() {
     orders: 0,
     completedOrders: 0,
     revenue: 0,
+    lowIngredients: 0,
+    paidRevenue: 0,
   });
   const [recentOrders, setRecentOrders] = useState([]);
   const [topDrinks, setTopDrinks] = useState([]);
+  const [alerts, setAlerts] = useState([]);
   const [error, setError] = useState("");
+  const [alertNotice, setAlertNotice] = useState("");
   const [loading, setLoading] = useState(true);
 
   const formatPrice = (value) =>
     Number(value || 0).toLocaleString("vi-VN") + " đ";
 
-  useEffect(() => {
-    async function loadDashboard() {
-      try {
-        setLoading(true);
-        const [cats, items, tables, orders] = await Promise.all([
-          categoryService.getAll(),
-          menuService.getAll(),
-          tableService.getAll(),
-          orderService.getAll(),
-        ]);
+  const loadDashboard = async () => {
+    try {
+      setLoading(true);
+      const [
+        catsRes,
+        itemsRes,
+        tablesRes,
+        ordersRes,
+        lowIngRes,
+        paySumRes,
+        alertsRes,
+      ] = await Promise.allSettled([
+        categoryService.getAll(),
+        menuService.getAll(),
+        tableService.getAll(),
+        orderService.getAll(),
+        inventoryService.getLowStock(),
+        paymentService.getSummary(),
+        orderService.getAlerts(),
+      ]);
 
-        const validOrders = (orders || []).filter(
-          (o) => o.status !== "CANCELLED"
-        );
-        const revenue = validOrders.reduce(
-          (sum, o) => sum + Number(o.totalAmount || 0),
-          0
-        );
+      const cats = catsRes.status === "fulfilled" ? catsRes.value || [] : [];
+      const items = itemsRes.status === "fulfilled" ? itemsRes.value || [] : [];
+      const tables =
+        tablesRes.status === "fulfilled" ? tablesRes.value || [] : [];
+      const orders =
+        ordersRes.status === "fulfilled" ? ordersRes.value || [] : [];
+      const lowIngredients =
+        lowIngRes.status === "fulfilled" ? (lowIngRes.value || []).length : 0;
+      const paidRevenue =
+        paySumRes.status === "fulfilled"
+          ? Number(paySumRes.value?.totalPaidAmount || 0)
+          : 0;
+      const alertList =
+        alertsRes.status === "fulfilled" ? alertsRes.value || [] : [];
 
-        const drinkCounter = {};
-        validOrders.forEach((order) => {
-          (order.items || []).forEach((it) => {
-            const key = it.productName || `Món #${it.menuItemId}`;
-            if (!drinkCounter[key]) {
-              drinkCounter[key] = { name: key, qty: 0, revenue: 0 };
-            }
-            drinkCounter[key].qty += Number(it.quantity || 0);
-            drinkCounter[key].revenue += Number(it.subtotal || 0);
-          });
+      const validOrders = orders.filter((o) => o.status !== "CANCELLED");
+      const revenue = validOrders.reduce(
+        (sum, o) => sum + Number(o.totalAmount || 0),
+        0
+      );
+
+      const drinkCounter = {};
+      validOrders.forEach((order) => {
+        (order.items || []).forEach((it) => {
+          const key = it.productName || `Món #${it.menuItemId}`;
+          if (!drinkCounter[key]) {
+            drinkCounter[key] = { name: key, qty: 0, revenue: 0 };
+          }
+          drinkCounter[key].qty += Number(it.quantity || 0);
+          drinkCounter[key].revenue += Number(it.subtotal || 0);
         });
+      });
 
-        const sortedTop = Object.values(drinkCounter)
-          .sort((a, b) => b.qty - a.qty)
-          .slice(0, 5);
+      const sortedTop = Object.values(drinkCounter)
+        .sort((a, b) => b.qty - a.qty)
+        .slice(0, 5);
 
-        setStats({
-          categories: (cats || []).length,
-          menuItems: (items || []).length,
-          availableItems: (items || []).filter((i) => i.isAvailable !== false)
-            .length,
-          tables: (tables || []).length,
-          occupiedTables: (tables || []).filter((t) => t.status === "OCCUPIED")
-            .length,
-          orders: (orders || []).length,
-          completedOrders: (orders || []).filter(
-            (o) => o.status === "COMPLETED"
-          ).length,
-          revenue,
-        });
-        setRecentOrders((orders || []).slice(0, 6));
-        setTopDrinks(sortedTop);
-      } catch (err) {
-        setError(formatApiError(err, "Không thể tải thống kê tổng quan."));
-      } finally {
-        setLoading(false);
-      }
+      setStats({
+        categories: cats.length,
+        menuItems: items.length,
+        availableItems: items.filter((i) => i.isAvailable !== false).length,
+        tables: tables.length,
+        occupiedTables: tables.filter((t) => t.status === "OCCUPIED").length,
+        orders: orders.length,
+        completedOrders: orders.filter((o) => o.status === "COMPLETED").length,
+        revenue,
+        lowIngredients,
+        paidRevenue,
+      });
+      setRecentOrders(orders.slice(0, 6));
+      setTopDrinks(sortedTop);
+      setAlerts(alertList.slice(0, 6));
+    } catch (err) {
+      setError(formatApiError(err, "Không thể tải thống kê tổng quan."));
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
     loadDashboard();
   }, []);
+
+  const triggerAllAlerts = async () => {
+    setAlertNotice("");
+    await Promise.allSettled([
+      menuService.triggerAlertCheck(),
+      inventoryService.triggerAlertCheck(),
+      orderService.triggerPendingAlert(),
+    ]);
+    setAlertNotice("Đã kích hoạt kiểm tra cảnh báo định kỳ qua RabbitMQ!");
+    setTimeout(loadDashboard, 500);
+  };
 
   return (
     <div>
       {error && <div className="error-box">⚠️ {error}</div>}
+      {alertNotice && <div className="info-box">🔔 {alertNotice}</div>}
       {loading && <div className="info-box">Đang tải số liệu thống kê...</div>}
 
       <div className="stats-grid">
@@ -96,6 +138,14 @@ export default function DashboardPage() {
           <div className="stat-value stat-money">{formatPrice(stats.revenue)}</div>
           <small>{stats.completedOrders} phiếu đã hoàn thành</small>
         </div>
+
+        <Link to="/admin/payments" className="stat-card">
+          <div className="stat-label">💳 Đã thu (Payment Service)</div>
+          <div className="stat-value stat-money">
+            {formatPrice(stats.paidRevenue)}
+          </div>
+          <small>Quản lý giao dịch thanh toán →</small>
+        </Link>
 
         <Link to="/admin/orders" className="stat-card">
           <div className="stat-label">🧾 Tổng phiếu gọi món</div>
@@ -118,6 +168,52 @@ export default function DashboardPage() {
           </div>
           <small>{stats.categories} danh mục đồ uống</small>
         </Link>
+
+        <Link to="/admin/inventory" className="stat-card">
+          <div className="stat-label">📦 Nguyên liệu sắp hết</div>
+          <div
+            className="stat-value"
+            style={{
+              color: stats.lowIngredients > 0 ? "#dc2626" : "#16a34a",
+            }}
+          >
+            {stats.lowIngredients}
+          </div>
+          <small>Quản lý kho nguyên liệu →</small>
+        </Link>
+      </div>
+
+      <div className="admin-card" style={{ marginBottom: "18px" }}>
+        <div className="admin-card-head" style={{ flexWrap: "wrap", gap: "8px" }}>
+          <h2>🔔 Thông báo Tự động từ RabbitMQ (@Scheduled)</h2>
+          <button
+            type="button"
+            className="btn-secondary btn-sm-pad"
+            onClick={triggerAllAlerts}
+          >
+            ⚡ Quét cảnh báo ngay
+          </button>
+        </div>
+        {alerts.length === 0 ? (
+          <p style={{ color: "#64748b", fontSize: "0.9rem" }}>
+            Chưa có cảnh báo mới trong phiên làm việc (tác vụ @Scheduled tự động
+            chạy nền và gửi qua `cafe.system.alert.queue`).
+          </p>
+        ) : (
+          <div className="alert-feed">
+            {alerts.map((a, idx) => (
+              <div key={idx} className="alert-feed-item">
+                <span className="status-tag tag-ok">{a.sourceService}</span>
+                <span className="alert-feed-msg">{a.message}</span>
+                <small className="alert-feed-time">
+                  {a.createdAt
+                    ? new Date(a.createdAt).toLocaleTimeString("vi-VN")
+                    : ""}
+                </small>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="dashboard-two-col">

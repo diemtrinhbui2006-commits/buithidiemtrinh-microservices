@@ -30,4 +30,8 @@ export const menuService = {
   remove: async (id) => {
     await menuApi.delete(`/menu-items/${id}`);
   },
+  triggerAlertCheck: async () => {
+    const response = await menuApi.post("/menu-items/check-alerts");
+    return response.data;
+  },
 };
