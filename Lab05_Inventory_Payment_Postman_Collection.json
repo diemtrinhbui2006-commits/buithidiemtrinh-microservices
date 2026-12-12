@@ -1,0 +1,519 @@
+{
+	"info": {
+		"_postman_id": "8e5bd928-5188-4bc6-ae82-lab05newservices",
+		"name": "Lab 05 - Inventory & Payment Services (8083 & 8084)",
+		"description": "Postman Collection test đầy đủ CRUD, RestClient và RabbitMQ cho 2 service mới:\n- Inventory Service: http://localhost:8083\n- Payment Service: http://localhost:8084\n(Chạy cùng Menu Service :8081 và Order Service :8082)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Inventory Service (Port 8083 - MySQL)",
+			"item": [
+				{
+					"name": "1.1 Lấy Danh Sách Nguyên Liệu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Co du lieu nguyen lieu\", function () {",
+									"    pm.expect(pm.response.json().length).to.be.above(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.2 Lấy Chi Tiết Nguyên Liệu ID=1",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.3 Tìm Kiếm Nguyên Liệu Theo Tên",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/search?name=trà",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "search"],
+							"query": [
+								{ "key": "name", "value": "trà" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.4 Lọc Nguyên Liệu Sắp Hết (Low Stock)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/low-stock",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "low-stock"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.4b Lọc & Phân Trang Nguyên Liệu (/filter)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/filter?name=&active=true&page=0&size=5",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "filter"],
+							"query": [
+								{ "key": "name", "value": "" },
+								{ "key": "active", "value": "true" },
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "5" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.5 Thêm Nguyên Liệu Mới (POST)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"ING-MATCHA\",\n  \"name\": \"Bột Matcha Uji Nhật Bản\",\n  \"unit\": \"g\",\n  \"currentStock\": 1500,\n  \"minThreshold\": 300,\n  \"unitCost\": 850,\n  \"active\": true\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.6 Cập Nhật Nguyên Liệu ID=1 (PUT)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"ING-COFFEE\",\n  \"name\": \"Hạt cà phê Arabica Cầu Đất\",\n  \"unit\": \"g\",\n  \"currentStock\": 5000,\n  \"minThreshold\": 1000,\n  \"unitCost\": 380,\n  \"active\": true\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.7 Nhập Kho Nguyên Liệu (IMPORT)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"transactionType\": \"IMPORT\",\n  \"quantity\": 500,\n  \"referenceCode\": \"PN-2026-01\",\n  \"note\": \"Nhập bổ sung hạt cà phê\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/1/movement",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "1", "movement"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.8 Xuất Kho Nguyên Liệu (EXPORT)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"transactionType\": \"EXPORT\",\n  \"quantity\": 200,\n  \"referenceCode\": \"PX-2026-01\",\n  \"note\": \"Xuất pha chế ca sáng\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/1/movement",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "1", "movement"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.9 Xem Lịch Sử Giao Dịch Kho (Kèm trừ ly từ RabbitMQ)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/transactions",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "transactions"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.10 Test RestClient Gọi Sang Menu Service (ID=1)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/menu-item/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "menu-item", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.11 Xóa Nguyên Liệu (Ví dụ ID=7 mới tạo)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/ingredients/7",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "ingredients", "7"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Payment Service (Port 8084 - SQL Server)",
+			"item": [
+				{
+					"name": "2.1 [Chuẩn bị] Tạo Đơn Hàng Mới Để Thanh Toán (Order Service 8082)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Tao don thanh cong 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const data = pm.response.json();",
+									"if (data && data.id) {",
+									"    pm.collectionVariables.set(\"lastOrderId\", data.id);",
+									"    console.log(\"Saved lastOrderId =\", data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tableNumber\": 3,\n  \"customerName\": \"Khách Test Thanh Toán\",\n  \"customerPhone\": \"0901234567\",\n  \"orderType\": \"DINE_IN\",\n  \"items\": [\n    {\n      \"menuItemId\": 1,\n      \"quantity\": 1,\n      \"size\": \"M\",\n      \"sugarLevel\": \"70%\",\n      \"iceLevel\": \"50%\"\n    }\n  ]\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8082/api/orders",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8082",
+							"path": ["api", "orders"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.2 Thanh Toán Đơn Hàng (RestClient + RabbitMQ)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Thanh toan thanh cong 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const data = pm.response.json();",
+									"if (data && data.id) {",
+									"    pm.collectionVariables.set(\"lastPaymentId\", data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderId\": {{lastOrderId}},\n  \"paymentMethod\": \"VNPAY_QR\",\n  \"note\": \"Thanh toán QR tại quầy\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8084/api/payments",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments"]
+						},
+						"description": "Nếu chưa chạy bước 2.1, có thể đổi {{lastOrderId}} thành số cụ thể (ví dụ 1)."
+					},
+					"response": []
+				},
+				{
+					"name": "2.3 Kiểm Tra Trạng Thái Đơn Đã Đổi Sang COMPLETED (Order Service 8082)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Trang thai don la COMPLETED\", function () {",
+									"    pm.expect(pm.response.json().status).to.eql(\"COMPLETED\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8082/api/orders/{{lastOrderId}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8082",
+							"path": ["api", "orders", "{{lastOrderId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.4 Lấy Danh Sách Giao Dịch Thanh Toán",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8084/api/payments",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.5 Lọc Giao Dịch Theo Trạng Thái (PAID)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8084/api/payments?status=PAID",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments"],
+							"query": [
+								{ "key": "status", "value": "PAID" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.5b Lọc & Phân Trang Thanh Toán (/filter)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8084/api/payments/filter?status=PAID&method=&page=0&size=5",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments", "filter"],
+							"query": [
+								{ "key": "status", "value": "PAID" },
+								{ "key": "method", "value": "" },
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "5" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.5c Thống Kê Doanh Thu Thanh Toán (/summary)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8084/api/payments/summary",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments", "summary"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.6 Lấy Thanh Toán Theo Order ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8084/api/payments/order/{{lastOrderId}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments", "order", "{{lastOrderId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.7 Test Thanh Toán Trùng Lần 2 (Validation 400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Chan thanh toan trung 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderId\": {{lastOrderId}},\n  \"paymentMethod\": \"CASH\",\n  \"note\": \"Test thanh toán lại đơn đã trả tiền\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8084/api/payments",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.8 Hoàn Tiền Giao Dịch (REFUNDED -> RabbitMQ hủy đơn)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"note\": \"Khách đổi ý, hoàn tiền mặt\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "http://localhost:8084/api/payments/{{lastPaymentId}}/refund",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments", "{{lastPaymentId}}", "refund"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{ "key": "lastOrderId", "value": "1" },
+		{ "key": "lastPaymentId", "value": "1" }
+	]
+}

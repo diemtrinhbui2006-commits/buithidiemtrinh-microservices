@@ -9,6 +9,7 @@ import com.example.inventory_service.dto.MenuItemSummaryResponse;
 import com.example.inventory_service.dto.StockMovementRequest;
 import com.example.inventory_service.service.IngredientService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -41,6 +42,17 @@ public class IngredientController {
 	@GetMapping("/low-stock")
 	public ResponseEntity<List<IngredientResponse>> getLowStock() {
 		return ResponseEntity.ok(service.getLowStockIngredients());
+	}
+
+	@GetMapping("/filter")
+	public ResponseEntity<Page<IngredientResponse>> filterAndPage(
+		@RequestParam(required = false) String name,
+		@RequestParam(required = false) Boolean active,
+		@RequestParam(required = false) Boolean lowStock,
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "10") int size
+	) {
+		return ResponseEntity.ok(service.filterAndPage(name, active, lowStock, page, size));
 	}
 
 	@GetMapping("/transactions")

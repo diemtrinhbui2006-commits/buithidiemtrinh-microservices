@@ -73,3 +73,17 @@ BEGIN
     (5, N'Bàn 5', 4, 'OCCUPIED', N'Tầng 1');
 END
 GO
+
+-- Du lieu mau don hang (ORD-1001)
+IF NOT EXISTS (SELECT 1 FROM orders WHERE order_code = 'ORD-1001')
+BEGIN
+    INSERT INTO orders (order_code, customer_name, customer_phone, table_number, order_type, total_amount, status)
+    VALUES ('ORD-1001', N'Nguyễn Văn An', '0901234567', 5, 'DINE_IN', 125000.00, 'PREPARING');
+
+    DECLARE @sampleOrderId BIGINT = SCOPE_IDENTITY();
+    INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, size, sugar_level, ice_level, topping_notes, subtotal)
+    VALUES
+    (@sampleOrderId, 2, N'Trà sữa Oolong nướng', 45000.00, 2, 'L', '50%', '70%', N'Thêm trân châu đen', 90000.00),
+    (@sampleOrderId, 1, N'Cà phê muối', 35000.00, 1, 'M', '100%', '100%', N'Ít đá', 35000.00);
+END
+GO

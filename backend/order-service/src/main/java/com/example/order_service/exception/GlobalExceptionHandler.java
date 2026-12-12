@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,8 @@ import org.springframework.web.client.RestClientResponseException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 	// 1. Bat loi Validation tu cac DTO (@Valid, @NotNull, @NotBlank, @Min...)
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -109,14 +113,15 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
 	}
 
-	// 7. Bat cac loi he thong khac (500)
+	// 7. Bat cac loi he thong khac (500) - ghi log chi tiet, khong lo thong tin noi bo ra Frontend
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<Map<String, Object>> handleGeneralException(Exception ex) {
+		log.error("Unexpected error in order-service", ex);
 		Map<String, Object> response = new HashMap<>();
 		response.put("timestamp", LocalDateTime.now());
 		response.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-		response.put("message", "Lỗi máy chủ: " + ex.getMessage());
-		response.put("error", "Lỗi máy chủ: " + ex.getMessage());
+		response.put("message", "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau");
+		response.put("error", "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau");
 
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 	}

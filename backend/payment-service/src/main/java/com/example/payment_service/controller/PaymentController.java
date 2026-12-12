@@ -7,6 +7,7 @@ import com.example.payment_service.dto.PaymentRequest;
 import com.example.payment_service.dto.PaymentResponse;
 import com.example.payment_service.service.PaymentService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,22 @@ public class PaymentController {
 	@GetMapping
 	public ResponseEntity<List<PaymentResponse>> getAll(@RequestParam(required = false) String status) {
 		return ResponseEntity.ok(service.getAll(status));
+	}
+
+	@GetMapping("/filter")
+	public ResponseEntity<Page<PaymentResponse>> filterAndPage(
+		@RequestParam(required = false) String status,
+		@RequestParam(required = false) String method,
+		@RequestParam(required = false) String keyword,
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "10") int size
+	) {
+		return ResponseEntity.ok(service.filterAndPage(status, method, keyword, page, size));
+	}
+
+	@GetMapping("/summary")
+	public ResponseEntity<Map<String, Object>> getSummary() {
+		return ResponseEntity.ok(service.getSummary());
 	}
 
 	@GetMapping("/{id}")

@@ -33,6 +33,13 @@ public class CategoryService {
 			.toList();
 	}
 
+	public List<CategoryResponse> searchResponsesByName(String name) {
+		return repository.findByNameContainingIgnoreCase(name)
+			.stream()
+			.map(this::toResponse)
+			.toList();
+	}
+
 	public CategoryResponse getResponseById(Long id) {
 		Category category = repository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục: " + id));

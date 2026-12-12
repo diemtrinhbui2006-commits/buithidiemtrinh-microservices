@@ -8,6 +8,7 @@ import com.example.order_service.dto.OrderRequestDTO;
 import com.example.order_service.dto.OrderResponseDTO;
 import com.example.order_service.service.OrderService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +27,18 @@ public class OrderController {
 	@GetMapping
 	public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
 		return ResponseEntity.ok(orderService.getAllOrderResponses());
+	}
+
+	// 1b. Tim kiem, loc theo trang thai / hinh thuc va phan trang don hang
+	@GetMapping("/filter")
+	public ResponseEntity<Page<OrderResponseDTO>> filterOrders(
+		@RequestParam(required = false) String status,
+		@RequestParam(required = false) String orderType,
+		@RequestParam(required = false) String keyword,
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "10") int size
+	) {
+		return ResponseEntity.ok(orderService.filterOrderResponses(status, orderType, keyword, page, size));
 	}
 
 	// 2. Lay chi tiet don hang theo ID (DTO + Exception 404)

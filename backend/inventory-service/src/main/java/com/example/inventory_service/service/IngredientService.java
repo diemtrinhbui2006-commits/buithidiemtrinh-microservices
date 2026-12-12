@@ -20,6 +20,9 @@ import com.example.inventory_service.repository.IngredientRepository;
 import com.example.inventory_service.repository.InventoryTransactionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,6 +97,22 @@ public class IngredientService {
 			.stream()
 			.map(this::toResponse)
 			.toList();
+	}
+
+	public Page<IngredientResponse> filterAndPage(
+		String name,
+		Boolean active,
+		Boolean lowStock,
+		int page,
+		int size
+	) {
+		PageRequest pageable = PageRequest.of(
+			Math.max(0, page),
+			Math.min(Math.max(1, size), 100),
+			Sort.by(Sort.Direction.ASC, "id")
+		);
+		return ingredientRepository.filterIngredients(name, active, lowStock, pageable)
+			.map(this::toResponse);
 	}
 
 	public List<InventoryTransactionResponse> getRecentTransactions() {

@@ -6,6 +6,7 @@ import com.example.product_service.dto.MenuItemRequest;
 import com.example.product_service.dto.MenuItemResponse;
 import com.example.product_service.service.MenuItemService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -54,5 +55,16 @@ public class MenuItemController {
 	@GetMapping("/category/{categoryId}")
 	public ResponseEntity<List<MenuItemResponse>> getByCategory(@PathVariable Long categoryId) {
 		return ResponseEntity.ok(service.getResponsesByCategory(categoryId));
+	}
+
+	@GetMapping("/filter")
+	public ResponseEntity<Page<MenuItemResponse>> filterAndPage(
+		@RequestParam(required = false) String name,
+		@RequestParam(required = false) Long categoryId,
+		@RequestParam(required = false) Boolean available,
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "10") int size
+	) {
+		return ResponseEntity.ok(service.filterResponses(name, categoryId, available, page, size));
 	}
 }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.example.order_service.client.MenuClient;
 import com.example.order_service.dto.MenuItemResponse;
@@ -21,11 +22,16 @@ import com.example.order_service.exception.ResourceNotFoundException;
 import com.example.order_service.messaging.OrderEventProducer;
 import com.example.order_service.repository.OrderRepository;
 import com.example.order_service.repository.TableRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OrderService {
+
+	private static final Set<String> ALLOWED_ORDER_STATUSES = Set.of("PENDING", "PREPARING", "COMPLETED", "CANCELLED");
 
 	private final OrderRepository orderRepository;
 	private final TableRepository tableRepository;
@@ -95,6 +101,22 @@ public class OrderService {
 		Order order = orderRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
 		return toOrderResponseDTO(order, "Lấy chi tiết phiếu gọi món thành công");
+	}
+
+	public Page<OrderResponseDTO> filterOrderResponses(
+		String status,
+		String orderType,
+		String keyword,
+		int page,
+		int size
+	) {
+		PageRequest pageable = PageRequest.of(
+			Math.max(0, page),
+			Math.min(Math.max(1, size), 100),
+			Sort.by(Sort.Direction.DESC, "createdAt")
+		);
+		return orderRepository.filterOrders(status, orderType, keyword, pageable)
+			.map(order -> toOrderResponseDTO(order, "Lấy thông tin phiếu gọi món thành công"));
 	}
 
 	// ==================== NGHIEP VU LAB 03 + LAB 04 (CAU D) ====================
@@ -213,10 +235,14 @@ public class OrderService {
 		if (status == null || status.isBlank()) {
 			throw new BusinessException("Trạng thái đơn hàng không được để trống!");
 		}
+		String normalizedStatus = status.trim().toUpperCase();
+		if (!ALLOWED_ORDER_STATUSES.contains(normalizedStatus)) {
+			throw new BusinessException("Trạng thái không hợp lệ (chỉ chấp nhận: PENDING, PREPARING, COMPLETED, CANCELLED)");
+		}
+
 		Order existing = orderRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
 
-		String normalizedStatus = status.trim().toUpperCase();
 		existing.setStatus(normalizedStatus);
 		Order saved = orderRepository.save(existing);
 
@@ -234,6 +260,9 @@ public class OrderService {
 	public void deleteOrderById(Long id) {
 		Order existing = orderRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu gọi món với ID: " + id));
+		if ("COMPLETED".equalsIgnoreCase(existing.getStatus())) {
+			throw new BusinessException("Không được phép xóa phiếu gọi món đã hoàn tất!");
+		}
 		orderRepository.delete(existing);
 	}
 }

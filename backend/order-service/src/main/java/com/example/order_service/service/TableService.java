@@ -2,6 +2,7 @@ package com.example.order_service.service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import com.example.order_service.dto.TableRequestDTO;
 import com.example.order_service.dto.TableResponseDTO;
@@ -13,6 +14,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class TableService {
+
+	private static final Set<String> ALLOWED_TABLE_STATUSES = Set.of("EMPTY", "OCCUPIED", "RESERVED");
 
 	private final TableRepository repository;
 
@@ -55,7 +58,7 @@ public class TableService {
 			throw new BusinessException("Bàn số " + request.tableNumber() + " đã tồn tại!");
 		}
 		String status = (request.status() != null && !request.status().isBlank())
-			? request.status().trim().toUpperCase()
+			? validateTableStatus(request.status())
 			: "EMPTY";
 		DiningTable table = new DiningTable(
 			null,
@@ -81,7 +84,7 @@ public class TableService {
 		existing.setName(request.name().trim());
 		existing.setCapacity(request.capacity());
 		if (request.status() != null && !request.status().isBlank()) {
-			existing.setStatus(request.status().trim().toUpperCase());
+			existing.setStatus(validateTableStatus(request.status()));
 		}
 		existing.setLocation(request.location());
 
@@ -92,10 +95,19 @@ public class TableService {
 		if (status == null || status.isBlank()) {
 			throw new BusinessException("Trạng thái bàn không được để trống!");
 		}
+		String normalizedStatus = validateTableStatus(status);
 		DiningTable table = repository.findByTableNumber(tableNumber)
 			.orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bàn số: " + tableNumber));
-		table.setStatus(status.trim().toUpperCase());
+		table.setStatus(normalizedStatus);
 		return toResponse(repository.save(table));
+	}
+
+	private String validateTableStatus(String status) {
+		String normalized = status.trim().toUpperCase();
+		if (!ALLOWED_TABLE_STATUSES.contains(normalized)) {
+			throw new BusinessException("Trạng thái bàn không hợp lệ (chỉ chấp nhận: EMPTY, OCCUPIED, RESERVED)");
+		}
+		return normalized;
 	}
 
 	public void deleteById(Long id) {

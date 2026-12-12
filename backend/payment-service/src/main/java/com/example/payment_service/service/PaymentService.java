@@ -2,7 +2,9 @@ package com.example.payment_service.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.example.payment_service.client.OrderClient;
@@ -15,6 +17,9 @@ import com.example.payment_service.exception.BusinessException;
 import com.example.payment_service.exception.ResourceNotFoundException;
 import com.example.payment_service.messaging.PaymentEventProducer;
 import com.example.payment_service.repository.PaymentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,6 +74,48 @@ public class PaymentService {
 		Payment payment = paymentRepository.findByOrderId(orderId)
 			.orElseThrow(() -> new ResourceNotFoundException("Chưa có giao dịch thanh toán cho đơn hàng ID: " + orderId));
 		return toResponse(payment);
+	}
+
+	public Page<PaymentResponse> filterAndPage(
+		String status,
+		String method,
+		String keyword,
+		int page,
+		int size
+	) {
+		PageRequest pageable = PageRequest.of(
+			Math.max(0, page),
+			Math.min(Math.max(1, size), 100),
+			Sort.by(Sort.Direction.DESC, "createdAt")
+		);
+		return paymentRepository.filterPayments(status, method, keyword, pageable)
+			.map(this::toResponse);
+	}
+
+	public Map<String, Object> getSummary() {
+		List<Payment> all = paymentRepository.findAll();
+		BigDecimal totalPaid = BigDecimal.ZERO;
+		BigDecimal totalRefunded = BigDecimal.ZERO;
+		long paidCount = 0;
+		long refundedCount = 0;
+
+		for (Payment p : all) {
+			if ("PAID".equalsIgnoreCase(p.getStatus())) {
+				totalPaid = totalPaid.add(p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO);
+				paidCount++;
+			} else if ("REFUNDED".equalsIgnoreCase(p.getStatus())) {
+				totalRefunded = totalRefunded.add(p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO);
+				refundedCount++;
+			}
+		}
+
+		Map<String, Object> summary = new LinkedHashMap<>();
+		summary.put("totalTransactions", all.size());
+		summary.put("paidCount", paidCount);
+		summary.put("refundedCount", refundedCount);
+		summary.put("totalPaidAmount", totalPaid);
+		summary.put("totalRefundedAmount", totalRefunded);
+		return summary;
 	}
 
 	// Nghiep vu Thanh toan:

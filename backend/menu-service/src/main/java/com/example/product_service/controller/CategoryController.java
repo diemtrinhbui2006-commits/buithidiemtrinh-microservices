@@ -25,6 +25,11 @@ public class CategoryController {
 		return ResponseEntity.ok(service.getAllResponses());
 	}
 
+	@GetMapping("/search")
+	public ResponseEntity<List<CategoryResponse>> searchByName(@RequestParam String name) {
+		return ResponseEntity.ok(service.searchResponsesByName(name));
+	}
+
 	@GetMapping("/{id}")
 	public ResponseEntity<CategoryResponse> getById(@PathVariable Long id) {
 		return ResponseEntity.ok(service.getResponseById(id));

@@ -11,6 +11,9 @@ import com.example.product_service.entity.MenuItem;
 import com.example.product_service.exception.ResourceNotFoundException;
 import com.example.product_service.repository.CategoryRepository;
 import com.example.product_service.repository.MenuItemRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -111,6 +114,22 @@ public class MenuItemService {
 			.stream()
 			.map(this::toResponse)
 			.toList();
+	}
+
+	public Page<MenuItemResponse> filterResponses(
+		String name,
+		Long categoryId,
+		Boolean available,
+		int page,
+		int size
+	) {
+		PageRequest pageable = PageRequest.of(
+			Math.max(0, page),
+			Math.min(Math.max(1, size), 100),
+			Sort.by(Sort.Direction.ASC, "id")
+		);
+		return repository.filterMenuItems(name, categoryId, available, pageable)
+			.map(this::toResponse);
 	}
 
 	// Lab 04 - Cau D: Xu ly su kien goi mon bat dong bo tu Order Service qua RabbitMQ
