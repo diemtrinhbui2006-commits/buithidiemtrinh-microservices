@@ -3,15 +3,16 @@ package com.example.inventory_service.messaging;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.example.inventory_service.config.RabbitMQConfig;
-import com.example.inventory_service.dto.IngredientResponse;
-import com.example.inventory_service.dto.SystemAlertEvent;
-import com.example.inventory_service.service.IngredientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import com.example.inventory_service.config.RabbitMQConfig;
+import com.example.inventory_service.dto.IngredientResponse;
+import com.example.inventory_service.dto.SystemAlertEvent;
+import com.example.inventory_service.service.IngredientService;
 
 @Component
 public class InventoryAlertScheduler {
@@ -25,7 +26,7 @@ public class InventoryAlertScheduler {
 		this.ingredientService = ingredientService;
 		this.rabbitTemplate = rabbitTemplate;
 	}
-
+	
 	@Scheduled(fixedRate = 300000, initialDelay = 20000)
 	public void scheduledCheckLowStockIngredients() {
 		try {
