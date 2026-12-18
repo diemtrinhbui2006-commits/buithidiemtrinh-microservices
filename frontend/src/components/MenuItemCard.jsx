@@ -41,6 +41,17 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
         </span>
       </div>
 
+      {item.imageUrl && !item.imageUrl.includes("example.com") && (
+        <img
+          src={item.imageUrl}
+          alt={item.name}
+          className="menu-card-img"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      )}
+
       <h3 className="menu-card-title">
         <Link to={`/menu/${item.id}`} className="menu-link-title">
           {item.name}

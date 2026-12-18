@@ -34,4 +34,12 @@ export const menuService = {
     const response = await menuApi.post("/menu-items/check-alerts");
     return response.data;
   },
+  uploadImage: async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await menuApi.post("/menu-items/upload-image", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data;
+  },
 };

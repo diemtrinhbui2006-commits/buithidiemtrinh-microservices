@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { categoryService } from "../../services/categoryService";
 import { menuService } from "../../services/menuService";
 import { formatApiError } from "../../utils/errorHelper";
@@ -6,6 +6,7 @@ import { formatApiError } from "../../utils/errorHelper";
 const PAGE_SIZE = 7;
 
 export default function MenuManagePage() {
+  const fileInputRef = useRef(null);
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -15,6 +16,7 @@ export default function MenuManagePage() {
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [stockQuantity, setStockQuantity] = useState("50");
   const [isAvailable, setIsAvailable] = useState(true);
 
@@ -54,10 +56,30 @@ export default function MenuManagePage() {
     setPrice("");
     setDescription("");
     setImageUrl("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     setStockQuantity("50");
     setIsAvailable(true);
     if (categories.length > 0) {
       setCategoryId(String(categories[0].id));
+    }
+  };
+
+  const handleImageFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError("");
+    setSuccess("");
+    try {
+      setUploadingImage(true);
+      const data = await menuService.uploadImage(file);
+      setImageUrl(data.imageUrl || "");
+      setSuccess(`Đã tải ảnh "${file.name}" lên thành công!`);
+    } catch (err) {
+      setError(formatApiError(err, "Không thể tải ảnh lên Menu Service."));
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -219,13 +241,46 @@ export default function MenuManagePage() {
             />
           </div>
           <div className="form-field">
-            <label>URL hình ảnh</label>
-            <input
-              type="text"
-              placeholder="https://example.com/image.jpg"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-            />
+            <label>Hình ảnh món (Chọn từ máy tính)</label>
+            <div className="upload-image-box">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleImageFileChange}
+                style={{ display: "none" }}
+              />
+              <button
+                type="button"
+                className="btn-secondary btn-sm-pad"
+                disabled={uploadingImage}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {uploadingImage ? "⏳ Đang tải ảnh..." : "📁 Chọn ảnh từ thư mục"}
+              </button>
+              {imageUrl && (
+                <div className="upload-preview-wrap">
+                  <img
+                    src={imageUrl}
+                    alt="Preview"
+                    className="upload-preview-thumb"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn-sm btn-del"
+                    onClick={() => {
+                      setImageUrl("");
+                      if (fileInputRef.current) fileInputRef.current.value = "";
+                    }}
+                  >
+                    ✕ Xóa ảnh
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           <div className="form-field checkbox-field">
             <label>
@@ -274,6 +329,7 @@ export default function MenuManagePage() {
             <thead>
               <tr>
                 <th>ID</th>
+                <th>Ảnh</th>
                 <th>Tên món</th>
                 <th>Danh mục</th>
                 <th>Đơn giá</th>
@@ -286,16 +342,32 @@ export default function MenuManagePage() {
             <tbody>
               {pageItems.length === 0 ? (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: "center" }}>
+                  <td colSpan="9" style={{ textAlign: "center" }}>
                     Không tìm thấy món nước nào
                   </td>
                 </tr>
               ) : (
                 pageItems.map((item) => {
                   const avail = item.isAvailable !== false;
+                  const hasRealImage =
+                    item.imageUrl && !item.imageUrl.includes("example.com");
                   return (
                     <tr key={item.id}>
                       <td>#{item.id}</td>
+                      <td>
+                        {hasRealImage ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            className="menu-table-thumb"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
+                        ) : (
+                          <span className="menu-table-placeholder">☕</span>
+                        )}
+                      </td>
                       <td>
                         <strong>{item.name}</strong>
                       </td>

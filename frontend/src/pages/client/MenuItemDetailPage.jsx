@@ -93,6 +93,17 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
         {item.description || "Món nước pha chế tươi mới mỗi ngày."}
       </p>
 
+      {item.imageUrl && !item.imageUrl.includes("example.com") && (
+        <img
+          src={item.imageUrl}
+          alt={item.name}
+          className="detail-hero-img"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      )}
+
       <div className="detail-price">{formatPrice(item.price)}</div>
       <div style={{ marginBottom: "14px", fontSize: "0.9rem", color: "#475569" }}>
         Số lượng còn lại hôm nay: <strong>{item.stockQuantity ?? 50} phần</strong> · Tổng lượt đã gọi:{" "}

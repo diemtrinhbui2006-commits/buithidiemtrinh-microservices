@@ -39,6 +39,12 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.badRequest().body(body);
 	}
 
+	// Xử lý lỗi tham số / file upload không hợp lệ (400)
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
+		return buildError(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
 	// Xử lý lỗi ràng buộc dữ liệu (400)
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
