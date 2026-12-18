@@ -48,8 +48,8 @@ export default function OrderHistoryPage() {
   return (
     <div>
       <div className="section-header">
-        <h1>🧾 Danh sách Phiếu gọi món gần đây</h1>
-        <p>Theo dõi trạng thái pha chế các phiếu gọi món từ Order Service (:8082)</p>
+        <h1>🧾 Phiếu đã gọi ({orders.length})</h1>
+        <p>Theo dõi trạng thái chuẩn bị và phục vụ các đơn đồ uống gần đây</p>
       </div>
 
       <div className="table-filter-pills" style={{ marginBottom: "16px" }}>

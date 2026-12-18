@@ -14,5 +14,14 @@ public record PaymentRequest(
 	String paymentMethod,
 
 	@Size(max = 255, message = "Ghi chú tối đa 255 ký tự")
-	String note
-) {}
+	String note,
+
+	@Size(max = 40, message = "Mã khuyến mãi tối đa 40 ký tự")
+	String promotionCode,
+
+	Long customerId
+) {
+	public PaymentRequest(Long orderId, String paymentMethod, String note) {
+		this(orderId, paymentMethod, note, null, null);
+	}
+}

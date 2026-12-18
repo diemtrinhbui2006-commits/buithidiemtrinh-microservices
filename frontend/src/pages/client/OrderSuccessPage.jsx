@@ -22,10 +22,10 @@ export default function OrderSuccessPage() {
   return (
     <div className="success-card">
       <div className="success-icon">✅</div>
-      <h1>Tạo phiếu gọi món thành công!</h1>
+      <h1>Đặt món thành công!</h1>
       <p className="success-sub">
-        Order Service đã kiểm tra đơn giá từ Menu Service và lưu hóa đơn vào
-        SQL Server.
+        Phiếu gọi món của bạn đã được chuyển xuống quầy pha chế. Vui lòng giữ
+        mã phiếu để theo dõi.
       </p>
 
       <div className="receipt-box">

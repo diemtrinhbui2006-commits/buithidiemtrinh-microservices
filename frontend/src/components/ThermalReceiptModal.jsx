@@ -20,8 +20,8 @@ export default function ThermalReceiptModal({ order, cashGiven = 0, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="receipt-paper" id="thermalReceiptPaper">
-          <h2>☕ TRINH&apos;S TEA &amp; COFFEE</h2>
-          <p className="receipt-center">Hệ Thống Quản Lý Quán Nước &amp; Trà Sữa</p>
+          <h2>☕ MỘC LAM COFFEE &amp; TEA</h2>
+          <p className="receipt-center">Hệ Thống Quản Lý Quán Cafe &amp; Trà Sữa</p>
           <div className="receipt-divider" />
           <p>
             <strong>PHIẾU GỌI MÓN / HÓA ĐƠN</strong>
@@ -82,7 +82,7 @@ export default function ThermalReceiptModal({ order, cashGiven = 0, onClose }) {
 
           <div className="receipt-divider" />
           <p className="receipt-center">Cảm ơn Quý khách &amp; Hẹn gặp lại!</p>
-          <p className="receipt-center">WiFi: TrinhCoffee - Pass: 88888888</p>
+          <p className="receipt-center">WiFi: MocLamCoffee - Pass: 88888888</p>
         </div>
 
         <div className="receipt-modal-actions">

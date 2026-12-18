@@ -87,3 +87,89 @@ BEGIN
     (@sampleOrderId, 1, N'Cà phê muối', 35000.00, 1, 'M', '100%', '100%', N'Ít đá', 35000.00);
 END
 GO
+
+-- 4. Bang dat ban (table_reservations - Nghiep vu ChinTyn)
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='table_reservations' and xtype='U')
+BEGIN
+    CREATE TABLE table_reservations (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        table_number INT NOT NULL,
+        table_name NVARCHAR(60),
+        customer_name NVARCHAR(100) NOT NULL,
+        customer_phone VARCHAR(20),
+        party_size INT NOT NULL DEFAULT 2,
+        reserved_at DATETIME2 NOT NULL,
+        status VARCHAR(30) NOT NULL DEFAULT 'BOOKED',
+        note NVARCHAR(255),
+        created_at DATETIME2 NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+-- 5. Bang ca lam viec (work_shifts - Nghiep vu ChinTyn)
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='work_shifts' and xtype='U')
+BEGIN
+    CREATE TABLE work_shifts (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        staff_username VARCHAR(60) NOT NULL,
+        staff_name NVARCHAR(100) NOT NULL,
+        opened_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+        closed_at DATETIME2 NULL,
+        opening_cash DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        expected_cash DECIMAL(12, 2) DEFAULT 0,
+        closing_cash DECIMAL(12, 2) NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+        note NVARCHAR(255)
+    );
+END
+GO
+
+-- 6. Bang ma QR goi mon tai ban (qr_table_tokens, qr_guest_orders, qr_guest_order_items)
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='qr_table_tokens' and xtype='U')
+BEGIN
+    CREATE TABLE qr_table_tokens (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        table_number INT NOT NULL UNIQUE,
+        token VARCHAR(80) NOT NULL UNIQUE,
+        active BIT NOT NULL DEFAULT 1,
+        created_at DATETIME2 NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='qr_guest_orders' and xtype='U')
+BEGIN
+    CREATE TABLE qr_guest_orders (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        token VARCHAR(80) NOT NULL,
+        table_number INT NOT NULL,
+        customer_name NVARCHAR(100),
+        customer_phone VARCHAR(20),
+        note NVARCHAR(255),
+        estimated_total DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        status VARCHAR(30) NOT NULL DEFAULT 'QUEUED',
+        approved_order_id BIGINT NULL,
+        approved_order_code VARCHAR(50) NULL,
+        created_at DATETIME2 NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='qr_guest_order_items' and xtype='U')
+BEGIN
+    CREATE TABLE qr_guest_order_items (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        guest_order_id BIGINT NOT NULL,
+        menu_item_id BIGINT NOT NULL,
+        product_name NVARCHAR(150) NOT NULL,
+        unit_price DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        quantity INT NOT NULL DEFAULT 1,
+        size VARCHAR(20) DEFAULT 'M',
+        sugar_level VARCHAR(20) DEFAULT '100%',
+        ice_level VARCHAR(20) DEFAULT '100%',
+        topping_notes NVARCHAR(255),
+        subtotal DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        CONSTRAINT FK_QrGuestOrder_Items FOREIGN KEY (guest_order_id) REFERENCES qr_guest_orders(id) ON DELETE CASCADE
+    );
+END
+GO

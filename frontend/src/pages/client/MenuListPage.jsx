@@ -18,8 +18,8 @@ export default function MenuListPage({ selectedItems, setSelectedItems }) {
   const [fetchError, setFetchError] = useState("");
 
   const [tableNumber, setTableNumber] = useState("1");
-  const [customerName, setCustomerName] = useState("Diễm Trinh");
-  const [customerPhone, setCustomerPhone] = useState("0901234567");
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function MenuListPage({ selectedItems, setSelectedItems }) {
       } catch (err) {
         setFetchError(
           err.response?.data?.message ||
-            "Không thể tải dữ liệu từ Menu Service (8081) hoặc Order Service (8082). Vui lòng kiểm tra backend đã bật chưa!"
+            "Không thể tải thực đơn lúc này. Vui lòng thử lại sau!"
         );
       } finally {
         setFetching(false);
@@ -141,10 +141,10 @@ export default function MenuListPage({ selectedItems, setSelectedItems }) {
     <div className="menu-page-layout">
       <div className="menu-section">
         <div className="section-header">
-          <h1>☕ Thực đơn Quán Nước</h1>
+          <h1>☕ Thực đơn Mộc Lam Coffee &amp; Tea</h1>
           <p>
-            Chọn đồ uống yêu thích bên dưới để thêm vào phiếu gọi món (dữ liệu từ
-            Menu Service :8081)
+            Chọn đồ uống yêu thích bên dưới để tùy chỉnh Size, Đường, Đá và thêm
+            vào phiếu gọi món
           </p>
         </div>
 

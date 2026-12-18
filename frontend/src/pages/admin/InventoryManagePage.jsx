@@ -40,7 +40,7 @@ export default function InventoryManagePage() {
       setTransactions(txData || []);
     } catch (err) {
       setError(
-        formatApiError(err, "Không thể kết nối Inventory Service (Port 8083).")
+        formatApiError(err, "Không thể tải dữ liệu kho nguyên liệu lúc này.")
       );
     } finally {
       setLoading(false);

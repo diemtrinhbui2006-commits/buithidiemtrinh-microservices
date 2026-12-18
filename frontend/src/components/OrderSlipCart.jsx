@@ -51,7 +51,7 @@ export default function OrderSlipCart({
           <input
             id="customerName"
             type="text"
-            placeholder="Ví dụ: Diễm Trinh"
+            placeholder="Nhập tên của bạn..."
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
           />

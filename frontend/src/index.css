@@ -24,9 +24,10 @@ a {
 
 /* Navbar */
 .navbar {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   color: #ffffff;
-  box-shadow: 0 2px 10px rgba(30, 58, 138, 0.2);
+  border-bottom: 2px solid rgba(245, 158, 11, 0.35);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -403,21 +404,43 @@ a {
   margin-bottom: 14px;
 }
 
-.form-field label {
+.form-field,
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.form-field label,
+.form-group label {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: #475569;
-  margin-bottom: 4px;
+  color: #334155;
+  margin-bottom: 2px;
 }
 
 .form-field input,
-.form-field select {
+.form-field select,
+.form-group input,
+.form-group select {
   width: 100%;
-  padding: 8px 10px;
+  min-width: 0;
+  padding: 9px 11px;
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 0.9rem;
+  background: #ffffff;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
 }
 
 .cart-list {
@@ -1189,9 +1212,10 @@ a {
 /* POS 3-Column Layout */
 .pos-container {
   display: grid;
-  grid-template-columns: 240px 1fr 330px;
-  gap: 16px;
+  grid-template-columns: 205px minmax(0, 1fr) 365px;
+  gap: 14px;
   align-items: start;
+  width: 100%;
 }
 
 @media (max-width: 1180px) {
@@ -1500,14 +1524,23 @@ a {
 }
 
 .user-pill {
-  background: rgba(255, 255, 255, 0.14);
-  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 6px 13px;
   border-radius: 20px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 0.85rem;
   font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.user-pill:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(245, 158, 11, 0.55);
 }
 
 .user-pill small {
@@ -1705,4 +1738,1035 @@ a {
   border-radius: 12px;
   border: 1px solid #e2e8f0;
   margin-bottom: 16px;
+}
+
+/* ==================== CHINTYN ADMIN SHELL & HUB SYSTEM ==================== */
+.chintyn-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.chintyn-identity {
+  background: #0f172a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  gap: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.chintyn-identity-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chintyn-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
+}
+
+.chintyn-brand-text h2 {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  line-height: 1.15;
+}
+
+.chintyn-brand-text span {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.chintyn-identity-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chintyn-client-link {
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  transition: all 0.2s;
+}
+
+.chintyn-client-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.chintyn-user-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  transition: border-color 0.2s;
+}
+
+.chintyn-user-pill:hover {
+  border-color: #f59e0b;
+}
+
+.chintyn-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chintyn-user-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.chintyn-user-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.chintyn-user-role {
+  font-size: 0.68rem;
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.chintyn-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.chintyn-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chintyn-topbar-left h1 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.chintyn-section-trail {
+  padding: 10px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chintyn-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.chintyn-back-btn:hover {
+  background: #e2e8f0;
+}
+
+.chintyn-main {
+  flex: 1;
+  padding: 20px 24px 96px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.chintyn-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 70px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px 14px;
+  gap: 8px;
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+  z-index: 40;
+}
+
+.chintyn-bottom-tab {
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+
+.chintyn-bottom-tab:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.chintyn-bottom-tab.active {
+  background: #fff7e5;
+  color: #a95b00;
+  box-shadow: inset 0 3px 0 #f59e0b;
+  font-weight: 700;
+}
+
+.chintyn-bottom-tab-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+/* Hub View & Feature Tiles (ChinTyn Exact Style) */
+.chintyn-hub {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.chintyn-hub-eyebrow {
+  color: #b46c08;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.chintyn-hub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.chintyn-hub-header h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.chintyn-hub-header p {
+  color: #64748b;
+  font-size: 0.92rem;
+  margin-top: 4px;
+}
+
+.chintyn-quick-shift {
+  padding: 10px 18px;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  color: #166534;
+  background: #f0fdf4;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.chintyn-quick-shift.is-open {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.chintyn-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .chintyn-feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .chintyn-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chintyn-feature-tile {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px 18px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.03);
+}
+
+.chintyn-feature-tile:hover {
+  background: #fffaf0;
+  border-color: #f59e0b;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.12);
+}
+
+.chintyn-tile-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.chintyn-tile-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.chintyn-tile-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.chintyn-tile-desc {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.chintyn-tile-arrow {
+  color: #94a3b8;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+/* ChinTyn POS Toolbar & 2-Stage Checkout */
+.pos-order-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.pos-amber-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #d97706;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.pos-amber-btn:hover:not(:disabled) {
+  background: #b45309;
+}
+
+.pos-amber-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pos-pay-method-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.pos-pay-method-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pos-pay-method-btn.active {
+  background: #fff7e5;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.pos-pay-method-btn small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+/* Shared Styling for All ChinTyn Management Pages */
+.admin-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-grid-2 {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .admin-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.card-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 12px;
+}
+
+.card-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  background: #ffffff;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.status-pill.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-pill.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-pill.cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.action-btn-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-xs {
+  padding: 4px 9px !important;
+  font-size: 0.76rem !important;
+  border-radius: 6px !important;
+}
+
+.sub-text {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.empty-cell {
+  text-align: center !important;
+  color: #64748b;
+  padding: 20px !important;
+}
+
+.success-box {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-card span {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.stat-card strong {
+  font-size: 1.15rem;
+  color: #0f172a;
+}
+
+/* Professional Login Page */
+.chintyn-login-page {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+
+.chintyn-login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 32px 28px;
+  box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chintyn-login-brand {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.chintyn-login-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  margin-bottom: 4px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+}
+
+.chintyn-login-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #b46c08;
+}
+
+.chintyn-login-brand h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.chintyn-login-brand p {
+  font-size: 0.86rem;
+  color: #64748b;
+}
+
+.chintyn-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chintyn-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.chintyn-login-field input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  background: #f8fafc;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.chintyn-login-field input:focus {
+  border-color: #f59e0b;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.chintyn-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.chintyn-pwd-wrap input {
+  padding-right: 42px;
+}
+
+.chintyn-pwd-toggle {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px;
+}
+
+.chintyn-login-submit {
+  margin-top: 4px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 11px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.chintyn-login-submit:hover {
+  background: #1e293b;
+}
+
+.chintyn-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.chintyn-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chintyn-modal-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Mộc Lam Client Hero & Featured Drink Cards */
+.moclam-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.moclam-hero h1 {
+  color: #ffffff !important;
+}
+
+.moclam-hero p {
+  color: #cbd5e1 !important;
+}
+
+.moclam-hero-badge {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fbbf24 !important;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.moclam-btn-amber {
+  background: #f59e0b !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+.moclam-btn-amber:hover {
+  background: #d97706 !important;
+}
+
+.moclam-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.moclam-featured-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.moclam-featured-card:hover {
+  transform: translateY(-3px);
+  border-color: #f59e0b;
+  box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.16);
+}
+
+.moclam-featured-img-wrap {
+  height: 156px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 2rem;
+}
+
+.moclam-featured-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moclam-featured-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.moclam-featured-body h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.moclam-featured-body p {
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.moclam-featured-price {
+  font-size: 1.02rem;
+  color: #d97706;
+}
+
+/* ChinTyn POS 2-Step Map + Checkout Panels */
+.pos-map-hero {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.pos-map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.pos-map-card {
+  border-radius: 14px;
+  padding: 16px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all 0.18s;
+  text-align: left;
+}
+
+.pos-map-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.pos-map-card.empty {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+.pos-map-card.occupied {
+  border-color: #f97316;
+  background: #fff7ed;
+}
+
+.pos-map-card.reserved {
+  border: 2px dashed #ca8a04;
+  background: #fefce8;
+}
+
+.pos-denom-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pos-denom-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pos-denom-btn:hover {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.pos-qr-preview-box {
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.pos-qr-preview-box img {
+  max-width: 170px;
+  max-height: 170px;
+  border-radius: 10px;
+  margin: 6px auto;
+  display: block;
+}
+
+/* Guest QR Page */
+.guest-shell {
+  min-height: 100vh;
+  background: #f8fafc;
+  padding: 18px 14px 90px;
+}
+
+.guest-wrap {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.guest-banner {
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 22px 18px;
+  text-align: center;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+}
+
+.guest-badge {
+  display: inline-block;
+  margin-top: 8px;
+  background: #f59e0b;
+  color: #0f172a;
+  font-weight: 800;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+
+.pos-prod-img-wrap {
+  width: 100%;
+  height: 92px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f1f5f9;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pos-prod-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pos-prod-placeholder {
+  font-size: 1.65rem;
+  color: #94a3b8;
+}
+
+.guest-item-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.guest-item-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  font-size: 1.35rem;
+}
+
+@media (max-width: 768px) {
+  .chintyn-identity {
+    padding: 10px 14px;
+  }
+  .chintyn-main {
+    padding: 14px 12px 92px;
+  }
+  .chintyn-bottom-nav {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .chintyn-bottom-tab {
+    font-size: 0.72rem;
+  }
 }

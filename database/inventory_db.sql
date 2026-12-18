@@ -35,3 +35,29 @@ INSERT INTO ingredients (code, name, unit, current_stock, min_threshold, unit_co
 ('ING-PEARL', 'Trân châu đen đường đen', 'g', 4000.00, 800.00, 95.00, true),
 ('ING-SYRUP', 'Syrup đào & cam sả', 'ml', 2500.00, 500.00, 120.00, true),
 ('ING-CUP', 'Ly nhựa PP 500ml kèm nắp', 'ly', 500.00, 100.00, 900.00, true);
+
+-- Bang nha cung cap (suppliers - Nghiep vu ChinTyn)
+CREATE TABLE IF NOT EXISTS suppliers (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    contact_name VARCHAR(100),
+    phone VARCHAR(25),
+    email VARCHAR(120),
+    address VARCHAR(255),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Bang phieu chi & nhap hang (expenses - Nghiep vu ChinTyn)
+CREATE TABLE IF NOT EXISTS expenses (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    description VARCHAR(255) NOT NULL,
+    category VARCHAR(60) NOT NULL DEFAULT 'INGREDIENT',
+    amount DECIMAL(12, 2) NOT NULL,
+    payment_method VARCHAR(30) DEFAULT 'CASH',
+    supplier_id BIGINT,
+    supplier_name VARCHAR(120),
+    ingredient_id BIGINT,
+    ingredient_name VARCHAR(150),
+    stock_quantity DECIMAL(12, 2),
+    incurred_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

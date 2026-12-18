@@ -13,5 +13,39 @@ public record PaymentResponse(
 	String status,
 	String note,
 	LocalDateTime paidAt,
-	LocalDateTime createdAt
-) {}
+	LocalDateTime createdAt,
+	BigDecimal subtotal,
+	BigDecimal discount,
+	String promotionCode,
+	Long customerId
+) {
+	public PaymentResponse(
+		Long id,
+		String paymentCode,
+		Long orderId,
+		String orderCode,
+		BigDecimal amount,
+		String paymentMethod,
+		String status,
+		String note,
+		LocalDateTime paidAt,
+		LocalDateTime createdAt
+	) {
+		this(
+			id,
+			paymentCode,
+			orderId,
+			orderCode,
+			amount,
+			paymentMethod,
+			status,
+			note,
+			paidAt,
+			createdAt,
+			amount,
+			BigDecimal.ZERO,
+			null,
+			null
+		);
+	}
+}

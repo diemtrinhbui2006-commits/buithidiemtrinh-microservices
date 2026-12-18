@@ -1,12 +1,19 @@
 package com.example.order_service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import com.example.order_service.entity.DiningTable;
 import com.example.order_service.entity.Order;
 import com.example.order_service.entity.OrderItem;
+import com.example.order_service.entity.QrTableToken;
+import com.example.order_service.entity.TableReservation;
+import com.example.order_service.entity.WorkShift;
 import com.example.order_service.repository.OrderRepository;
+import com.example.order_service.repository.QrTableTokenRepository;
 import com.example.order_service.repository.TableRepository;
+import com.example.order_service.repository.TableReservationRepository;
+import com.example.order_service.repository.WorkShiftRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +26,9 @@ public class DataInitializer {
 	CommandLineRunner initOrderDatabase(
 		OrderRepository orderRepository,
 		TableRepository tableRepository,
+		TableReservationRepository reservationRepository,
+		WorkShiftRepository shiftRepository,
+		QrTableTokenRepository qrTableTokenRepository,
 		JdbcTemplate jdbcTemplate
 	) {
 		return args -> {
@@ -95,6 +105,46 @@ public class DataInitializer {
 					sampleOrder.setTotalAmount(new BigDecimal("125000"));
 
 					orderRepository.save(sampleOrder);
+				}
+
+				// 3. Bo sung lich dat ban mau (table_reservations)
+				if (reservationRepository.count() == 0) {
+					reservationRepository.save(new TableReservation(
+						null,
+						4,
+						"Bàn 4",
+						"Lê Minh Anh",
+						"0912345678",
+						4,
+						LocalDateTime.now().plusHours(2),
+						"BOOKED",
+						"Đặt bàn phòng lạnh họp nhóm"
+					));
+				}
+
+				// 4. Bo sung ca lam viec mau (work_shifts)
+				if (shiftRepository.count() == 0) {
+					shiftRepository.save(new WorkShift(
+						null,
+						"admin",
+						"Quản trị viên ChinTyn",
+						LocalDateTime.now().minusHours(2),
+						null,
+						new BigDecimal("1000000"),
+						new BigDecimal("1000000"),
+						null,
+						"OPEN",
+						"Ca sáng mặc định"
+					));
+				}
+
+				// 5. Bo sung ma QR cho tung ban (qr_table_tokens)
+				if (qrTableTokenRepository.count() == 0) {
+					for (DiningTable t : tableRepository.findAll()) {
+						qrTableTokenRepository.save(
+							new QrTableToken(null, t.getTableNumber(), "CHINTYN-BAN-" + t.getTableNumber(), true)
+						);
+					}
 				}
 			} catch (Exception e) {
 				System.err.println("Order data initialization skipped: " + e.getMessage());

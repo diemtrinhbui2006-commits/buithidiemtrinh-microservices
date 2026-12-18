@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { getCurrentUser } from "../services/authService";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { getCurrentUser, isAdminOrStaff, logoutMock } from "../services/authService";
 
 export default function Header({ cartCount = 0 }) {
-  const [currentUser, setCurrentUser] = useState(getCurrentUser());
+  const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
 
   useEffect(() => {
     const onAuthChanged = () => setCurrentUser(getCurrentUser());
@@ -11,12 +12,22 @@ export default function Header({ cartCount = 0 }) {
     return () => window.removeEventListener("mock-auth-changed", onAuthChanged);
   }, []);
 
+  const canAccessAdmin = isAdminOrStaff(currentUser);
+  const isClientLogged = currentUser && currentUser.role === "CLIENT";
+
+  const handleAdminClick = (e) => {
+    if (!canAccessAdmin) {
+      e.preventDefault();
+      window.dispatchEvent(new Event("open-auth-modal"));
+    }
+  };
+
   return (
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="brand">
           <span className="brand-icon">☕</span>
-          <span>Trinh&apos;s Tea &amp; Coffee</span>
+          <span>Mộc Lam Coffee &amp; Tea</span>
         </Link>
 
         <nav className="nav-links">
@@ -45,23 +56,56 @@ export default function Header({ cartCount = 0 }) {
           >
             Phiếu đã gọi
           </NavLink>
-          <NavLink
-            to="/admin"
-            className={({ isActive }) =>
-              isActive ? "nav-link active" : "nav-link"
-            }
-          >
-            Quản trị
-          </NavLink>
+          {!isClientLogged && (
+            <NavLink
+              to="/admin"
+              onClick={handleAdminClick}
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              Quản trị
+            </NavLink>
+          )}
         </nav>
 
         <div className="navbar-right-actions">
-          <Link to="/login" className="user-pill" title="Đăng nhập giả lập (Mock Auth)">
-            <span>👤 {currentUser.username}</span>
-            <small>({currentUser.role})</small>
-          </Link>
-          <Link to="/menu" className="cart-pill">
-            <span>🧾 Phiếu món</span>
+          {currentUser ? (
+            <>
+              <button
+                type="button"
+                className="user-pill"
+                onClick={() => window.dispatchEvent(new Event("open-auth-modal"))}
+                title="Đổi tài khoản"
+              >
+                <span>
+                  👤 {isClientLogged ? currentUser.fullName : "Tài khoản"}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="user-pill"
+                onClick={() => {
+                  logoutMock();
+                  navigate("/");
+                }}
+                title="Đăng xuất"
+              >
+                <span>🚪 Thoát</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="user-pill"
+              onClick={() => window.dispatchEvent(new Event("open-auth-modal"))}
+              title="Đăng nhập tài khoản"
+            >
+              <span>🔐 Đăng nhập</span>
+            </button>
+          )}
+          <Link to="/menu" className="cart-pill" title="Số lượng ly đang chọn trong giỏ">
+            <span>🛒 Món đang chọn</span>
             <span className="cart-badge">{cartCount}</span>
           </Link>
         </div>

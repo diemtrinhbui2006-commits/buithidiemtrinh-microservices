@@ -31,15 +31,21 @@ public class PaymentService {
 	private final PaymentRepository paymentRepository;
 	private final OrderClient orderClient;
 	private final PaymentEventProducer paymentEventProducer;
+	private final PromotionService promotionService;
+	private final CustomerLoyaltyService customerLoyaltyService;
 
 	public PaymentService(
 		PaymentRepository paymentRepository,
 		OrderClient orderClient,
-		PaymentEventProducer paymentEventProducer
+		PaymentEventProducer paymentEventProducer,
+		PromotionService promotionService,
+		CustomerLoyaltyService customerLoyaltyService
 	) {
 		this.paymentRepository = paymentRepository;
 		this.orderClient = orderClient;
 		this.paymentEventProducer = paymentEventProducer;
+		this.promotionService = promotionService;
+		this.customerLoyaltyService = customerLoyaltyService;
 	}
 
 	public PaymentResponse toResponse(Payment payment) {
@@ -53,7 +59,11 @@ public class PaymentService {
 			payment.getStatus(),
 			payment.getNote(),
 			payment.getPaidAt(),
-			payment.getCreatedAt()
+			payment.getCreatedAt(),
+			payment.getSubtotal() != null ? payment.getSubtotal() : payment.getAmount(),
+			payment.getDiscount() != null ? payment.getDiscount() : BigDecimal.ZERO,
+			payment.getPromotionCode(),
+			payment.getCustomerId()
 		);
 	}
 
@@ -140,16 +150,33 @@ public class PaymentService {
 		if ("CANCELLED".equalsIgnoreCase(order.status())) {
 			throw new BusinessException("Không thể thanh toán cho đơn hàng đã bị hủy!");
 		}
+		if ("COMPLETED".equalsIgnoreCase(order.status())) {
+			throw new BusinessException("Đơn hàng " + order.orderCode() + " đã hoàn tất trước đó!");
+		}
 		if (order.totalAmount() == null || order.totalAmount().compareTo(BigDecimal.ZERO) <= 0) {
 			throw new BusinessException("Tổng tiền đơn hàng không hợp lệ!");
 		}
 
+		Long resolvedOrderId = order.resolvedOrderId(request.orderId());
+		BigDecimal subtotal = order.totalAmount();
+		BigDecimal discount = BigDecimal.ZERO;
+		String promoCode = null;
+		if (request.promotionCode() != null && !request.promotionCode().isBlank()) {
+			promoCode = request.promotionCode().trim().toUpperCase();
+			discount = promotionService.validateAndConsume(promoCode, subtotal);
+		}
+		BigDecimal finalAmount = subtotal.subtract(discount).max(BigDecimal.ZERO);
+
 		LocalDateTime now = LocalDateTime.now();
 		Payment payment = new Payment();
 		payment.setPaymentCode("PAY-" + System.currentTimeMillis() % 1000000);
-		payment.setOrderId(order.id());
+		payment.setOrderId(resolvedOrderId);
 		payment.setOrderCode(order.orderCode());
-		payment.setAmount(order.totalAmount());
+		payment.setSubtotal(subtotal);
+		payment.setDiscount(discount);
+		payment.setPromotionCode(promoCode);
+		payment.setCustomerId(request.customerId());
+		payment.setAmount(finalAmount);
 		payment.setPaymentMethod(method);
 		payment.setStatus("PAID");
 		payment.setNote(request.note());
@@ -157,6 +184,14 @@ public class PaymentService {
 		payment.setCreatedAt(now);
 
 		Payment saved = paymentRepository.save(payment);
+
+		if (request.customerId() != null) {
+			customerLoyaltyService.awardPointsForPurchase(
+				request.customerId(),
+				saved.getAmount(),
+				saved.getPaymentCode()
+			);
+		}
 
 		paymentEventProducer.sendPaymentCompletedEvent(new PaymentCompletedEvent(
 			saved.getId(),

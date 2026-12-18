@@ -79,7 +79,7 @@ export default function CategoryManagePage() {
     <div>
       <h1 className="admin-page-title">📂 Quản lý Danh mục Đồ uống</h1>
       <p className="admin-page-sub">
-        CRUD bảng <code>categories</code> trên Menu Service (:8081).
+        Thêm, chỉnh sửa và sắp xếp các nhóm đồ uống trên thực đơn quán.
       </p>
 
       {error && <div className="error-box">⚠️ {error}</div>}

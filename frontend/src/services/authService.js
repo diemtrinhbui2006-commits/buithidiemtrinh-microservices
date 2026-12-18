@@ -7,10 +7,10 @@ export const MOCK_USERS = [
   {
     id: 1,
     username: "admin",
-    fullName: "Bùi Thị Diễm Trinh",
+    fullName: "Nguyễn Quản Trị",
     role: "ADMIN",
-    roleLabel: "Quản trị viên · CCQ2411D",
-    avatar: "DT",
+    roleLabel: "Quản trị viên hệ thống",
+    avatar: "QT",
   },
   {
     id: 2,
@@ -38,16 +38,16 @@ export const getCurrentUser = () => {
       if (parsed && parsed.username) return parsed;
     }
   } catch {
-    // Fallback ve tai khoan mac dinh
+    // Chua dang nhap
   }
-  return MOCK_USERS[0];
+  return null;
 };
 
 export const loginMock = (username) => {
-  const found =
-    MOCK_USERS.find(
-      (u) => u.username.toLowerCase() === String(username || "").trim().toLowerCase()
-    ) || MOCK_USERS[0];
+  const found = MOCK_USERS.find(
+    (u) => u.username.toLowerCase() === String(username || "").trim().toLowerCase()
+  );
+  if (!found) return null;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(found));
   window.dispatchEvent(new Event("mock-auth-changed"));
   return found;
@@ -56,8 +56,8 @@ export const loginMock = (username) => {
 export const logoutMock = () => {
   localStorage.removeItem(STORAGE_KEY);
   window.dispatchEvent(new Event("mock-auth-changed"));
-  return MOCK_USERS[2];
+  return null;
 };
 
 export const isAdminOrStaff = (user = getCurrentUser()) =>
-  user.role === "ADMIN" || user.role === "STAFF";
+  Boolean(user && (user.role === "ADMIN" || user.role === "STAFF"));

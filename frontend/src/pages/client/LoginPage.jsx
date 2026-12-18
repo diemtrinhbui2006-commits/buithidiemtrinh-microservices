@@ -1,36 +1,30 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  getCurrentUser,
-  loginMock,
-  MOCK_USERS,
-} from "../../services/authService";
+import { loginMock, MOCK_USERS } from "../../services/authService";
 
-export default function LoginPage() {
+export default function LoginPage({ isModal = false, onClose }) {
   const navigate = useNavigate();
-  const [currentUser, setCurrentUser] = useState(getCurrentUser());
-  const [username, setUsername] = useState(currentUser.username);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   const handleLogin = (e) => {
     e.preventDefault();
     setError("");
-    setMessage("");
 
+    const normalizedUser = username.trim().toLowerCase();
     const matched = MOCK_USERS.find(
-      (u) => u.username.toLowerCase() === username.trim().toLowerCase()
+      (u) => u.username.toLowerCase() === normalizedUser
     );
-    if (!matched) {
-      setError(
-        "Tài khoản không hợp lệ! Thử chọn nhanh: admin, cashier hoặc customer."
-      );
+
+    if (!matched || !password.trim()) {
+      setError("Tên đăng nhập hoặc mật khẩu không chính xác.");
       return;
     }
 
     const logged = loginMock(matched.username);
-    setCurrentUser(logged);
-    setMessage(`Đã chuyển sang tài khoản ${logged.fullName} (${logged.role})!`);
+    if (onClose) onClose();
     if (logged.role === "CLIENT") {
       navigate("/menu");
     } else {
@@ -38,71 +32,81 @@ export default function LoginPage() {
     }
   };
 
-  const quickSelect = (u) => {
-    const logged = loginMock(u.username);
-    setCurrentUser(logged);
-    setUsername(logged.username);
-    setError("");
-    setMessage(`Đã đăng nhập giả lập: ${logged.fullName} (${logged.role})`);
-  };
+  const card = (
+    <div
+      className="chintyn-login-card"
+      style={{ position: "relative" }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {isModal && onClose && (
+        <button
+          type="button"
+          className="chintyn-modal-close"
+          onClick={onClose}
+          aria-label="Đóng"
+        >
+          ✕
+        </button>
+      )}
 
-  return (
-    <div className="login-page-wrap">
-      <div className="admin-card login-card">
-        <h1>🔐 Đăng nhập Giả lập (Mock Auth)</h1>
-        <p className="login-sub">
-          Phục vụ kiểm thử phân vai Admin / Thu ngân / Khách hàng (Lab 05 · chưa
-          dùng JWT).
-        </p>
+      <div className="chintyn-login-brand">
+        <div className="chintyn-login-logo">☕</div>
+        <span className="chintyn-login-eyebrow">MỘC LAM COFFEE &amp; TEA</span>
+        <h1>Đăng Nhập</h1>
+        <p>Đăng nhập để truy cập hệ thống quản lý &amp; bán hàng</p>
+      </div>
 
-        {error && <div className="error-box">⚠️ {error}</div>}
-        {message && <div className="info-box">✅ {message}</div>}
+      {error && <div className="error-box">⚠️ {error}</div>}
 
-        <div className="mock-active-banner">
-          Đang đăng nhập: <strong>{currentUser.fullName}</strong> (
-          <span>{currentUser.role}</span>)
-        </div>
+      <form onSubmit={handleLogin} className="chintyn-login-form">
+        <label className="chintyn-login-field">
+          <span>Tên đăng nhập</span>
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Nhập tên đăng nhập"
+            autoComplete="username"
+            required
+          />
+        </label>
 
-        <form onSubmit={handleLogin} className="login-form">
-          <div className="form-group">
-            <label>Tên đăng nhập (admin / cashier / customer)</label>
+        <label className="chintyn-login-field">
+          <span>Mật khẩu</span>
+          <div className="chintyn-pwd-wrap">
             <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Nhập username..."
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Nhập mật khẩu"
+              autoComplete="current-password"
               required
             />
+            <button
+              type="button"
+              className="chintyn-pwd-toggle"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
           </div>
-          <button type="submit" className="btn-primary">
-            Đăng nhập &amp; Điều hướng
-          </button>
-        </form>
+        </label>
 
-        <div className="mock-roles-list">
-          <h3>Chọn nhanh tài khoản mẫu:</h3>
-          <div className="mock-role-grid">
-            {MOCK_USERS.map((u) => (
-              <button
-                type="button"
-                key={u.id}
-                className={`mock-role-btn ${
-                  currentUser.username === u.username ? "active" : ""
-                }`}
-                onClick={() => quickSelect(u)}
-              >
-                <span className="mock-role-avatar">{u.avatar}</span>
-                <div>
-                  <strong>{u.fullName}</strong>
-                  <small>
-                    @{u.username} · {u.roleLabel}
-                  </small>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+        <button type="submit" className="chintyn-login-submit">
+          Đăng nhập
+        </button>
+      </form>
     </div>
   );
+
+  if (isModal) {
+    return (
+      <div className="chintyn-auth-backdrop" onClick={onClose}>
+        {card}
+      </div>
+    );
+  }
+
+  return <div className="chintyn-login-page">{card}</div>;
 }

@@ -24,6 +24,18 @@ public class Payment {
 	@Column(nullable = false, precision = 12, scale = 2)
 	private BigDecimal amount;
 
+	@Column(precision = 12, scale = 2)
+	private BigDecimal subtotal;
+
+	@Column(precision = 12, scale = 2)
+	private BigDecimal discount = BigDecimal.ZERO;
+
+	@Column(name = "promotion_code", length = 40)
+	private String promotionCode;
+
+	@Column(name = "customer_id")
+	private Long customerId;
+
 	@Column(name = "payment_method", nullable = false, length = 30)
 	private String paymentMethod = "CASH"; // CASH, VNPAY_QR, MOMO_QR, CARD
 
@@ -120,5 +132,37 @@ public class Payment {
 
 	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
+	}
+
+	public BigDecimal getSubtotal() {
+		return subtotal;
+	}
+
+	public void setSubtotal(BigDecimal subtotal) {
+		this.subtotal = subtotal;
+	}
+
+	public BigDecimal getDiscount() {
+		return discount;
+	}
+
+	public void setDiscount(BigDecimal discount) {
+		this.discount = discount;
+	}
+
+	public String getPromotionCode() {
+		return promotionCode;
+	}
+
+	public void setPromotionCode(String promotionCode) {
+		this.promotionCode = promotionCode;
+	}
+
+	public Long getCustomerId() {
+		return customerId;
+	}
+
+	public void setCustomerId(Long customerId) {
+		this.customerId = customerId;
 	}
 }

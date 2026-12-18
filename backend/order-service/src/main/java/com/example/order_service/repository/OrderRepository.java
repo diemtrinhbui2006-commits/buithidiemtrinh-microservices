@@ -1,5 +1,6 @@
 package com.example.order_service.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.order_service.entity.Order;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 	List<Order> findByOrderByCreatedAtDesc();
+	List<Order> findByCreatedAtBetweenOrderByCreatedAtDesc(LocalDateTime start, LocalDateTime end);
 
 	@Query("""
 		SELECT o FROM Order o
