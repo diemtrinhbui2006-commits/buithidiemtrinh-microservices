@@ -7,5 +7,16 @@ public record MenuItemResponse(
 	String name,
 	BigDecimal price,
 	Boolean isAvailable,
-	Integer stockQuantity
-) {}
+	Integer stockQuantity,
+	String categoryName
+) {
+	public MenuItemResponse(
+		Long id,
+		String name,
+		BigDecimal price,
+		Boolean isAvailable,
+		Integer stockQuantity
+	) {
+		this(id, name, price, isAvailable, stockQuantity, null);
+	}
+}

@@ -59,6 +59,11 @@ const HUB_CONFIGS = {
         to: "/admin/inventory",
       },
       {
+        icon: "🧪",
+        title: "Công thức pha chế",
+        to: "/admin/recipes",
+      },
+      {
         icon: "🗓️",
         title: "Đặt bàn",
         to: "/admin/reservations",

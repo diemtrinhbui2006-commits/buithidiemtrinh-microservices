@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { menuService } from "../../services/menuService";
 import { qrOrderService } from "../../services/operationsService";
 import { formatApiError } from "../../utils/errorHelper";
+import { computeSizePrice, isToppingCategory } from "../../utils/sizePricing";
 
 export default function GuestQrOrderPage() {
   const [searchParams] = useSearchParams();
@@ -11,6 +12,7 @@ export default function GuestQrOrderPage() {
   const [tableInfo, setTableInfo] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
   const [cart, setCart] = useState([]);
+  const [selectedSize, setSelectedSize] = useState("L");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [note, setNote] = useState("");
@@ -45,8 +47,10 @@ export default function GuestQrOrderPage() {
   }, [token]);
 
   const addItem = (item) => {
+    const chosenSize = isToppingCategory(item.categoryName) ? "ALL" : selectedSize;
+    const unitPrice = computeSizePrice(item.price, chosenSize, item.categoryName);
     setCart((prev) => {
-      const idx = prev.findIndex((x) => x.menuItemId === item.id);
+      const idx = prev.findIndex((x) => x.menuItemId === item.id && x.size === chosenSize);
       if (idx >= 0) {
         const next = [...prev];
         next[idx] = { ...next[idx], quantity: next[idx].quantity + 1 };
@@ -57,9 +61,9 @@ export default function GuestQrOrderPage() {
         {
           menuItemId: item.id,
           name: item.name,
-          price: item.price,
+          price: unitPrice,
           quantity: 1,
-          size: "M",
+          size: chosenSize,
           sugarLevel: "100%",
           iceLevel: "100%",
         },
@@ -67,11 +71,13 @@ export default function GuestQrOrderPage() {
     });
   };
 
-  const updateQty = (menuItemId, delta) => {
+  const updateQty = (menuItemId, itemSize, delta) => {
     setCart((prev) =>
       prev
         .map((x) =>
-          x.menuItemId === menuItemId ? { ...x, quantity: x.quantity + delta } : x
+          x.menuItemId === menuItemId && x.size === itemSize
+            ? { ...x, quantity: x.quantity + delta }
+            : x
         )
         .filter((x) => x.quantity > 0)
     );
@@ -174,7 +180,7 @@ export default function GuestQrOrderPage() {
                   </h4>
                   {cart.map((c) => (
                     <div
-                      key={c.menuItemId}
+                      key={`${c.menuItemId}-${c.size}`}
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
@@ -183,13 +189,17 @@ export default function GuestQrOrderPage() {
                       }}
                     >
                       <span>
-                        <strong>{c.name}</strong> ({formatPrice(c.price)})
+                        <strong>{c.name}</strong>{" "}
+                        <span style={{ color: "#64748b", fontSize: "0.85rem" }}>
+                          ({c.size === "ALL" ? "Đồng giá" : `Size ${c.size}`})
+                        </span>{" "}
+                        · {formatPrice(c.price)}
                       </span>
                       <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                         <button
                           type="button"
                           className="btn-secondary btn-xs"
-                          onClick={() => updateQty(c.menuItemId, -1)}
+                          onClick={() => updateQty(c.menuItemId, c.size, -1)}
                         >
                           -
                         </button>
@@ -197,7 +207,7 @@ export default function GuestQrOrderPage() {
                         <button
                           type="button"
                           className="btn-secondary btn-xs"
-                          onClick={() => updateQty(c.menuItemId, 1)}
+                          onClick={() => updateQty(c.menuItemId, c.size, 1)}
                         >
                           +
                         </button>
@@ -223,7 +233,33 @@ export default function GuestQrOrderPage() {
             </form>
 
             <section className="card">
-              <h3 className="card-heading">2. Thực đơn Đồ uống</h3>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "10px",
+                  marginBottom: "12px",
+                }}
+              >
+                <h3 className="card-heading" style={{ marginBottom: 0 }}>
+                  2. Thực đơn Đồ uống
+                </h3>
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.9rem" }}>
+                  <span>Chọn Size:</span>
+                  <select
+                    value={selectedSize}
+                    onChange={(e) => setSelectedSize(e.target.value)}
+                    style={{ padding: "6px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }}
+                  >
+                    <option value="M">M (500ml · -4k)</option>
+                    <option value="L">L (700ml · Chuẩn)</option>
+                    <option value="XL">XL (1000ml · +8k)</option>
+                    <option value="2XL">2XL (1300ml · +15k)</option>
+                  </select>
+                </label>
+              </div>
               <div style={{ display: "grid", gap: "10px" }}>
                 {menuItems.map((item) => {
                   const hasRealImage =
@@ -258,7 +294,7 @@ export default function GuestQrOrderPage() {
                           <strong>{item.name}</strong>
                           <div className="sub-text">{item.categoryName}</div>
                           <strong style={{ color: "#2563eb" }}>
-                            {formatPrice(item.price)}
+                            {formatPrice(computeSizePrice(item.price, selectedSize, item.categoryName))}
                           </strong>
                         </div>
                       </div>

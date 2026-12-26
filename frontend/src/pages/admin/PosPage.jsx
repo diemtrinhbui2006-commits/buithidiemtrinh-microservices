@@ -7,6 +7,7 @@ import { orderService } from "../../services/orderService";
 import { paymentService } from "../../services/paymentService";
 import { tableService } from "../../services/tableService";
 import { formatApiError } from "../../utils/errorHelper";
+import { computeSizePrice } from "../../utils/sizePricing";
 
 const CASH_DENOMINATIONS = [10000, 20000, 50000, 100000, 200000, 500000];
 
@@ -34,7 +35,7 @@ export default function PosPage() {
   const [cashGiven, setCashGiven] = useState(0);
   const [receiptCashGiven, setReceiptCashGiven] = useState(0);
 
-  const [size, setSize] = useState("M");
+  const [size, setSize] = useState("L");
   const [sugarLevel, setSugarLevel] = useState("100%");
   const [iceLevel, setIceLevel] = useState("100%");
 
@@ -94,6 +95,7 @@ export default function PosPage() {
 
   const addItemToPosCart = (item) => {
     if (item.isAvailable === false) return;
+    const unitPrice = computeSizePrice(item.price, size, item.categoryName);
     setCart((prev) => {
       const idx = prev.findIndex(
         (x) =>
@@ -112,7 +114,7 @@ export default function PosPage() {
         {
           menuItemId: item.id,
           name: item.name,
-          price: item.price,
+          price: unitPrice,
           quantity: 1,
           size,
           sugarLevel,
@@ -462,9 +464,10 @@ export default function PosPage() {
             <label>
               Size:
               <select value={size} onChange={(e) => setSize(e.target.value)}>
-                <option value="S">S</option>
-                <option value="M">M</option>
-                <option value="L">L</option>
+                <option value="M">M (500ml · -4k)</option>
+                <option value="L">L (700ml · Chuẩn)</option>
+                <option value="XL">XL (1000ml · +8k)</option>
+                <option value="2XL">2XL (1300ml · +15k)</option>
               </select>
             </label>
             <label>
@@ -474,6 +477,7 @@ export default function PosPage() {
                 onChange={(e) => setSugarLevel(e.target.value)}
               >
                 <option value="0%">0%</option>
+                <option value="30%">30%</option>
                 <option value="50%">50%</option>
                 <option value="70%">70%</option>
                 <option value="100%">100%</option>
@@ -549,7 +553,7 @@ export default function PosPage() {
                   <span className="pos-prod-price" style={{ color: "#d97706" }}>
                     {item.isAvailable === false
                       ? "Hết hàng"
-                      : `${formatPrice(item.price)} · Còn ${item.stockQuantity ?? 50}`}
+                      : `${formatPrice(computeSizePrice(item.price, size, item.categoryName))} · Còn ${item.stockQuantity ?? 50}`}
                   </span>
                 </button>
               );

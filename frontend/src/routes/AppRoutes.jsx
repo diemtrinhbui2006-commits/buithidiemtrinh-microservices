@@ -16,6 +16,7 @@ import MenuManagePage from "../pages/admin/MenuManagePage";
 import TableManagePage from "../pages/admin/TableManagePage";
 import OrderManagePage from "../pages/admin/OrderManagePage";
 import InventoryManagePage from "../pages/admin/InventoryManagePage";
+import RecipeManagePage from "../pages/admin/RecipeManagePage";
 import PaymentManagePage from "../pages/admin/PaymentManagePage";
 import ReservationManagePage from "../pages/admin/ReservationManagePage";
 import ShiftManagePage from "../pages/admin/ShiftManagePage";
@@ -66,6 +67,7 @@ export default function AppRoutes({ selectedItems, setSelectedItems }) {
         <Route path="tables" element={<TableManagePage />} />
         <Route path="orders" element={<OrderManagePage />} />
         <Route path="inventory" element={<InventoryManagePage />} />
+        <Route path="recipes" element={<RecipeManagePage />} />
         <Route path="payments" element={<PaymentManagePage />} />
         <Route path="reservations" element={<ReservationManagePage />} />
         <Route path="shifts" element={<ShiftManagePage />} />

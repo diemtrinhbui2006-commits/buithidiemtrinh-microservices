@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { categoryService } from "../../services/categoryService";
 import { menuService } from "../../services/menuService";
 import { formatApiError } from "../../utils/errorHelper";
+import { computeSizePrice, isToppingCategory } from "../../utils/sizePricing";
 
 const PAGE_SIZE = 7;
 
@@ -199,7 +200,7 @@ export default function MenuManagePage() {
             />
           </div>
           <div className="form-field">
-            <label>Đơn giá (VNĐ) *</label>
+            <label>Đơn giá chuẩn Size L (VNĐ) *</label>
             <input
               type="number"
               placeholder="Ví dụ: 35000"
@@ -380,6 +381,11 @@ export default function MenuManagePage() {
                         <strong style={{ color: "#d97706" }}>
                           {formatPrice(item.price)}
                         </strong>
+                        <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: "2px" }}>
+                          {isToppingCategory(item.categoryName)
+                            ? "Topping đồng giá mọi size"
+                            : `M: ${formatPrice(computeSizePrice(item.price, "M", item.categoryName))} · XL: ${formatPrice(computeSizePrice(item.price, "XL", item.categoryName))} · 2XL: ${formatPrice(computeSizePrice(item.price, "2XL", item.categoryName))}`}
+                        </div>
                       </td>
                       <td>{item.stockQuantity ?? 50} phần</td>
                       <td>{item.orderCount ?? 0}</td>

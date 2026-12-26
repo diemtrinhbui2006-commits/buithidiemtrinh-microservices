@@ -111,7 +111,8 @@ public class QrGuestOrderService {
 			if (Boolean.FALSE.equals(menuItem.isAvailable())) {
 				throw new BusinessException("Món '" + menuItem.name() + "' hiện đã tạm ngưng phục vụ!");
 			}
-			BigDecimal unitPrice = menuItem.price() != null ? menuItem.price() : BigDecimal.ZERO;
+			String resolvedSize = itemDto.getSize() != null && !itemDto.getSize().isBlank() ? itemDto.getSize().trim().toUpperCase() : "L";
+			BigDecimal unitPrice = SizePricingHelper.resolveUnitPrice(menuItem.price(), resolvedSize, menuItem.categoryName());
 			BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(itemDto.getQuantity()));
 			total = total.add(subtotal);
 
@@ -120,7 +121,7 @@ public class QrGuestOrderService {
 			guestItem.setProductName(menuItem.name());
 			guestItem.setUnitPrice(unitPrice);
 			guestItem.setQuantity(itemDto.getQuantity());
-			guestItem.setSize(itemDto.getSize() != null ? itemDto.getSize() : "M");
+			guestItem.setSize(resolvedSize);
 			guestItem.setSugarLevel(itemDto.getSugarLevel() != null ? itemDto.getSugarLevel() : "100%");
 			guestItem.setIceLevel(itemDto.getIceLevel() != null ? itemDto.getIceLevel() : "100%");
 			guestItem.setToppingNotes(itemDto.getToppingNotes());

@@ -14,7 +14,7 @@ public class OrderItemRequestDTO {
 	@Min(value = 1, message = "Số lượng món phải từ 1 trở lên")
 	private Integer quantity = 1;
 
-	private String size = "M"; // S, M, L
+	private String size = "L"; // M, L, XL, 2XL, ALL
 	private String sugarLevel = "100%"; // 0%, 30%, 50%, 70%, 100%
 	private String iceLevel = "100%"; // 0%, 50%, 100%
 	private String toppingNotes;

@@ -166,7 +166,11 @@ public class OrderService {
 				throw new BusinessException("Món '" + menuItem.name() + "' chỉ còn " + menuItem.stockQuantity() + " phần!");
 			}
 
-			BigDecimal unitPrice = menuItem.price() != null ? menuItem.price() : BigDecimal.ZERO;
+			String resolvedSize = (itemDto.getSize() != null && !itemDto.getSize().isBlank()) ? itemDto.getSize().trim().toUpperCase() : "L";
+			String resolvedSugar = (itemDto.getSugarLevel() != null && !itemDto.getSugarLevel().isBlank()) ? itemDto.getSugarLevel().trim() : "100%";
+			String resolvedIce = (itemDto.getIceLevel() != null && !itemDto.getIceLevel().isBlank()) ? itemDto.getIceLevel().trim() : "100%";
+
+			BigDecimal unitPrice = SizePricingHelper.resolveUnitPrice(menuItem.price(), resolvedSize, menuItem.categoryName());
 			BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(itemDto.getQuantity()));
 			total = total.add(subtotal);
 
@@ -176,15 +180,22 @@ public class OrderService {
 				menuItem.name(),
 				unitPrice,
 				itemDto.getQuantity(),
-				itemDto.getSize() != null ? itemDto.getSize() : "M",
-				itemDto.getSugarLevel() != null ? itemDto.getSugarLevel() : "100%",
-				itemDto.getIceLevel() != null ? itemDto.getIceLevel() : "100%",
+				resolvedSize,
+				resolvedSugar,
+				resolvedIce,
 				itemDto.getToppingNotes(),
 				subtotal
 			);
 			order.addItem(orderItem);
 
-			eventItems.add(new OrderPlacedItem(itemDto.getMenuItemId(), itemDto.getQuantity()));
+			eventItems.add(new OrderPlacedItem(
+				itemDto.getMenuItemId(),
+				menuItem.name(),
+				itemDto.getQuantity(),
+				resolvedSize,
+				resolvedSugar,
+				resolvedIce
+			));
 
 			responseItems.add(new OrderItemResponseDTO(
 				itemDto.getMenuItemId(),

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { menuService } from "../../services/menuService";
 import { formatApiError } from "../../utils/errorHelper";
+import { computeSizePrice, getSizePriceTable, isToppingCategory } from "../../utils/sizePricing";
 
 export default function MenuItemDetailPage({ setSelectedItems }) {
   const { id } = useParams();
@@ -12,7 +13,7 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
   const [error, setError] = useState("");
 
   const [quantity, setQuantity] = useState(1);
-  const [size, setSize] = useState("M");
+  const [size, setSize] = useState("L");
   const [sugarLevel, setSugarLevel] = useState("100%");
   const [iceLevel, setIceLevel] = useState("100%");
   const [toppingNotes, setToppingNotes] = useState("");
@@ -38,12 +39,13 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
 
   const handleAddAndGoToMenu = () => {
     if (!item || item.isAvailable === false) return;
+    const unitPrice = computeSizePrice(item.price, size, item.categoryName);
     setSelectedItems((prev) => [
       ...prev,
       {
         menuItemId: item.id,
         name: item.name,
-        price: item.price,
+        price: unitPrice,
         quantity: Math.max(1, Number(quantity) || 1),
         size,
         sugarLevel,
@@ -70,6 +72,10 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
   }
 
   const isAvailable = item.isAvailable !== false;
+
+  const currentPrice = computeSizePrice(item.price, size, item.categoryName);
+  const toppingItem = isToppingCategory(item.categoryName);
+  const sizeTable = getSizePriceTable(item.price, item.categoryName);
 
   return (
     <div className="detail-card">
@@ -104,7 +110,29 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
         />
       )}
 
-      <div className="detail-price">{formatPrice(item.price)}</div>
+      <div className="detail-price">{formatPrice(currentPrice)}</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+        {toppingItem ? (
+          <span className="category-chip">Topping đồng giá mọi size ly: {formatPrice(item.price)}</span>
+        ) : (
+          sizeTable.map((row) => (
+            <span
+              key={row.code}
+              style={{
+                fontSize: "0.82rem",
+                padding: "4px 10px",
+                borderRadius: "999px",
+                border: size === row.code ? "1px solid #2563eb" : "1px solid #e2e8f0",
+                background: size === row.code ? "#eff6ff" : "#f8fafc",
+                color: size === row.code ? "#1d4ed8" : "#475569",
+                fontWeight: size === row.code ? 700 : 500,
+              }}
+            >
+              {row.code}: {formatPrice(row.price)}
+            </span>
+          ))
+        )}
+      </div>
       <div style={{ marginBottom: "14px", fontSize: "0.9rem", color: "#475569" }}>
         Số lượng còn lại hôm nay: <strong>{item.stockQuantity ?? 50} phần</strong> · Tổng lượt đã gọi:{" "}
         <strong>{item.orderCount ?? 0}</strong>
@@ -114,9 +142,10 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
         <div className="form-field">
           <label>Kích cỡ (Size)</label>
           <select value={size} onChange={(e) => setSize(e.target.value)}>
-            <option value="S">Size S (Nhỏ)</option>
-            <option value="M">Size M (Vừa)</option>
-            <option value="L">Size L (Lớn)</option>
+            <option value="M">Size M (500ml · {formatPrice(computeSizePrice(item.price, "M", item.categoryName))})</option>
+            <option value="L">Size L (700ml · {formatPrice(computeSizePrice(item.price, "L", item.categoryName))})</option>
+            <option value="XL">Size XL (1000ml · {formatPrice(computeSizePrice(item.price, "XL", item.categoryName))})</option>
+            <option value="2XL">Size 2XL (1300ml · {formatPrice(computeSizePrice(item.price, "2XL", item.categoryName))})</option>
           </select>
         </div>
 
@@ -127,7 +156,8 @@ export default function MenuItemDetailPage({ setSelectedItems }) {
             onChange={(e) => setSugarLevel(e.target.value)}
           >
             <option value="0%">0% (Không đường)</option>
-            <option value="50%">50% (Ít đường)</option>
+            <option value="30%">30% (Ít ngọt)</option>
+            <option value="50%">50% (Nửa đường)</option>
             <option value="70%">70% (Vừa)</option>
             <option value="100%">100% (Tiêu chuẩn)</option>
           </select>

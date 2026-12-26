@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { computeSizePrice, isToppingCategory } from "../utils/sizePricing";
 
 export default function MenuItemCard({ item, categoryName, onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
-  const [size, setSize] = useState("M");
+  const [size, setSize] = useState("L");
   const [sugarLevel, setSugarLevel] = useState("100%");
   const [iceLevel, setIceLevel] = useState("100%");
 
   const isAvailable = item.isAvailable !== false;
+  const effectiveCategory = item.categoryName || categoryName || "";
+  const toppingItem = isToppingCategory(effectiveCategory);
+  const currentPrice = computeSizePrice(item.price, size, effectiveCategory);
 
   const formatPrice = (value) =>
     Number(value || 0).toLocaleString("vi-VN") + " đ";
@@ -18,7 +22,7 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
     onAddToCart({
       menuItemId: item.id,
       name: item.name,
-      price: item.price,
+      price: currentPrice,
       quantity: validQty,
       size,
       sugarLevel,
@@ -62,9 +66,9 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
       </p>
 
       <div className="menu-card-price-row">
-        <span className="menu-card-price">{formatPrice(item.price)}</span>
+        <span className="menu-card-price">{formatPrice(currentPrice)}</span>
         <span style={{ fontSize: "0.78rem", color: "#64748b" }}>
-          Còn {item.stockQuantity ?? 50} · Đã gọi {item.orderCount ?? 0}
+          {toppingItem ? "Đồng giá · " : `Size ${size} · `}Còn {item.stockQuantity ?? 50}
         </span>
         <Link to={`/menu/${item.id}`} className="detail-link">
           Chi tiết →
@@ -75,9 +79,10 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
         <label>
           Size
           <select value={size} onChange={(e) => setSize(e.target.value)}>
-            <option value="S">S</option>
-            <option value="M">M</option>
-            <option value="L">L</option>
+            <option value="M">{toppingItem ? "M (Đồng giá)" : "M (-4k)"}</option>
+            <option value="L">{toppingItem ? "L (Đồng giá)" : "L (700ml)"}</option>
+            <option value="XL">{toppingItem ? "XL (+0đ)" : "XL (+8k)"}</option>
+            <option value="2XL">{toppingItem ? "2XL (+0đ)" : "2XL (+15k)"}</option>
           </select>
         </label>
         <label>
@@ -87,6 +92,7 @@ export default function MenuItemCard({ item, categoryName, onAddToCart }) {
             onChange={(e) => setSugarLevel(e.target.value)}
           >
             <option value="0%">0%</option>
+            <option value="30%">30%</option>
             <option value="50%">50%</option>
             <option value="70%">70%</option>
             <option value="100%">100%</option>

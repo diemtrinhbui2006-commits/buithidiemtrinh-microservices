@@ -43,3 +43,33 @@ export const inventoryService = {
     return response.data;
   },
 };
+
+export const recipeService = {
+  getAll: async (params = {}) => {
+    const response = await inventoryApi.get("/recipes", { params });
+    return response.data;
+  },
+  getGroups: async () => {
+    const response = await inventoryApi.get("/recipes/groups");
+    return response.data;
+  },
+  getById: async (id) => {
+    const response = await inventoryApi.get(`/recipes/${id}`);
+    return response.data;
+  },
+  preview: async (params) => {
+    const response = await inventoryApi.get("/recipes/preview", { params });
+    return response.data;
+  },
+  create: async (data) => {
+    const response = await inventoryApi.post("/recipes", data);
+    return response.data;
+  },
+  update: async (id, data) => {
+    const response = await inventoryApi.put(`/recipes/${id}`, data);
+    return response.data;
+  },
+  remove: async (id) => {
+    await inventoryApi.delete(`/recipes/${id}`);
+  },
+};

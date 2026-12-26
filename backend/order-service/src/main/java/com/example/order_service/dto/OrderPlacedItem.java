@@ -2,5 +2,13 @@ package com.example.order_service.dto;
 
 public record OrderPlacedItem(
 	Long menuItemId,
-	Integer quantity
-) {}
+	String menuItemName,
+	Integer quantity,
+	String size,
+	String sugarLevel,
+	String iceLevel
+) {
+	public OrderPlacedItem(Long menuItemId, Integer quantity) {
+		this(menuItemId, null, quantity, "L", "100%", "100%");
+	}
+}

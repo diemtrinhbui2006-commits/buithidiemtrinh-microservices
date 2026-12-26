@@ -2,7 +2,9 @@ package com.example.inventory_service.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.example.inventory_service.client.MenuClient;
 import com.example.inventory_service.dto.IngredientRequest;
@@ -34,15 +36,18 @@ public class IngredientService {
 	private final IngredientRepository ingredientRepository;
 	private final InventoryTransactionRepository transactionRepository;
 	private final MenuClient menuClient;
+	private final DrinkRecipeService recipeService;
 
 	public IngredientService(
 		IngredientRepository ingredientRepository,
 		InventoryTransactionRepository transactionRepository,
-		MenuClient menuClient
+		MenuClient menuClient,
+		DrinkRecipeService recipeService
 	) {
 		this.ingredientRepository = ingredientRepository;
 		this.transactionRepository = transactionRepository;
 		this.menuClient = menuClient;
+		this.recipeService = recipeService;
 	}
 
 	public IngredientResponse toResponse(Ingredient item) {
@@ -231,7 +236,7 @@ public class IngredientService {
 		ingredientRepository.deleteById(id);
 	}
 
-	// RabbitMQ Consumer: Tru bao bi / nguyen lieu co ban theo don dat mon (Idempotent theo orderCode)
+	// RabbitMQ Consumer: Tru nguyen lieu theo cong thuc pha che + size + muc duong (Idempotent theo orderCode)
 	@Transactional
 	public void processOrderPlaced(OrderPlacedEvent event) {
 		if (event == null || event.orderCode() == null || event.orderCode().isBlank()) {
@@ -247,7 +252,8 @@ public class IngredientService {
 			return;
 		}
 
-		int totalCups = 0;
+		Map<Long, PendingDeduction> totalDeductions = new LinkedHashMap<>();
+
 		for (OrderPlacedItem item : event.items()) {
 			if (item == null || item.menuItemId() == null || item.menuItemId() <= 0) {
 				throw new IllegalArgumentException("Mã món nước (menuItemId) trong Message phải > 0!");
@@ -255,28 +261,93 @@ public class IngredientService {
 			if (item.quantity() == null || item.quantity() <= 0) {
 				throw new IllegalArgumentException("Số lượng món phải > 0!");
 			}
-			totalCups += item.quantity();
+
+			String drinkName = resolveDrinkName(item);
+			List<DrinkRecipeService.IngredientDeduction> itemDeductions = recipeService.computeDeductions(
+				item.menuItemId(),
+				drinkName,
+				item.size(),
+				item.sugarLevel(),
+				item.quantity()
+			);
+
+			if (!itemDeductions.isEmpty()) {
+				for (DrinkRecipeService.IngredientDeduction d : itemDeductions) {
+					accumulateDeduction(totalDeductions, d.ingredient(), d.quantity(), d.detailNote());
+				}
+			} else {
+				String fallbackCupCode = recipeService.resolveCupCode(item.size());
+				String cupCode = fallbackCupCode != null ? fallbackCupCode : "ING-CUP";
+				ingredientRepository.findByCode(cupCode).ifPresent(cup ->
+					accumulateDeduction(
+						totalDeductions,
+						cup,
+						BigDecimal.valueOf(item.quantity()),
+						"Xuất ly theo đơn " + event.orderCode()
+					)
+				);
+			}
 		}
 
-		// Tru ly nhua / bao bi tieu hao (1 ly / 1 mon) neu co ma ING-CUP trong kho
-		final int cupsToDeduct = totalCups;
-		ingredientRepository.findByCode("ING-CUP").ifPresent(cup -> {
-			BigDecimal qty = BigDecimal.valueOf(cupsToDeduct);
-			BigDecimal remaining = cup.getCurrentStock().subtract(qty).max(BigDecimal.ZERO);
-			cup.setCurrentStock(remaining);
-			cup.setUpdatedAt(LocalDateTime.now());
-			ingredientRepository.save(cup);
+		for (PendingDeduction pending : totalDeductions.values()) {
+			Ingredient ing = ingredientRepository.findById(pending.ingredient().getId())
+				.orElse(pending.ingredient());
+			BigDecimal qty = pending.quantity();
+			BigDecimal remaining = ing.getCurrentStock().subtract(qty).max(BigDecimal.ZERO);
+			ing.setCurrentStock(remaining);
+			ing.setUpdatedAt(LocalDateTime.now());
+			ingredientRepository.save(ing);
 
+			String fullNote = "Xuất kho tự động đơn " + event.orderCode() + ": " + pending.note();
+			if (fullNote.length() > 250) {
+				fullNote = fullNote.substring(0, 247) + "...";
+			}
 			transactionRepository.save(new InventoryTransaction(
 				null,
-				cup,
+				ing,
 				"DEDUCT_ORDER",
 				qty,
 				event.orderCode(),
-				"Xuất kho tự động theo đơn " + event.orderCode()
+				fullNote
 			));
 			log.info("Đã trừ {} {} [{}] cho đơn {}. Tồn kho còn: {}",
-				qty, cup.getUnit(), cup.getName(), event.orderCode(), remaining);
+				qty, ing.getUnit(), ing.getName(), event.orderCode(), remaining);
+		}
+	}
+
+	private String resolveDrinkName(OrderPlacedItem item) {
+		if (item.menuItemName() != null && !item.menuItemName().isBlank()) {
+			return item.menuItemName().trim();
+		}
+		try {
+			MenuItemSummaryResponse summary = menuClient.getMenuItemById(item.menuItemId());
+			return summary != null ? summary.name() : null;
+		} catch (Exception ex) {
+			log.debug("Không lấy được tên món từ menu-service cho ID {}: {}", item.menuItemId(), ex.getMessage());
+			return null;
+		}
+	}
+
+	private void accumulateDeduction(
+		Map<Long, PendingDeduction> totalDeductions,
+		Ingredient ingredient,
+		BigDecimal qty,
+		String note
+	) {
+		if (ingredient == null || qty == null || qty.compareTo(BigDecimal.ZERO) <= 0) {
+			return;
+		}
+		totalDeductions.compute(ingredient.getId(), (id, existing) -> {
+			if (existing == null) {
+				return new PendingDeduction(ingredient, qty, note);
+			}
+			String mergedNote = existing.note().equals(note) ? existing.note() : existing.note() + "; " + note;
+			if (mergedNote.length() > 240) {
+				mergedNote = mergedNote.substring(0, 237) + "...";
+			}
+			return new PendingDeduction(ingredient, existing.quantity().add(qty), mergedNote);
 		});
 	}
+
+	private record PendingDeduction(Ingredient ingredient, BigDecimal quantity, String note) {}
 }
